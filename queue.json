@@ -2,16 +2,18 @@
   "schema": 1,
   "waiting": [
     {
-      "id": "55c862b3ae2b43e88e461a0113763044",
-      "owner": "Kirities",
-      "queued": "2026-12-25T18:03:17.195626+00:00",
-      "run": "3f751efe868449f5ba61d134b8602a35"
-    },
-    {
       "id": "9b29a5634b03435a980735b58fc9299d",
       "owner": "Kirities",
       "queued": "2026-12-25T18:03:21.640994+00:00"
     }
   ],
-  "closed": []
+  "closed": [
+    "55c862b3ae2b43e88e461a0113763044"
+  ],
+  "last_completed": {
+    "id": "55c862b3ae2b43e88e461a0113763044",
+    "owner": "Kirities",
+    "main": "31c8dbb5487498f04bcd1522326be71324d8f50c",
+    "completed": "2026-12-25T18:06:55.717595+00:00"
+  }
 }
