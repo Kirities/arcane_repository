@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "waiting": [
+    {
+      "id": "a0bf5d2bc12e418f867398e7f8bcc6e2",
+      "owner": "zli241707-droid",
+      "queued": "2026-12-25T18:09:41.688289+00:00"
+    }
+  ],
+  "closed": [
+    "55c862b3ae2b43e88e461a0113763044",
+    "9b29a5634b03435a980735b58fc9299d"
+  ],
+  "last_completed": {
+    "id": "9b29a5634b03435a980735b58fc9299d",
+    "owner": "Kirities",
+    "main": "31c8dbb5487498f04bcd1522326be71324d8f50c",
+    "completed": "2026-12-25T18:07:02.219236+00:00"
+  }
+}
