@@ -12,6 +12,9 @@ import net.minecraft.item.*;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.*;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.Properties;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.*;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -39,7 +42,7 @@ public class Arcane implements ModInitializer {
     UseBlockCallback.EVENT.register(
         (p, w, h, hit) -> {
           if (p.isSneaking() && w.getBlockState(hit.getBlockPos()).isOf(DESK))
-            return DESK.onUse(DESK.getDefaultState(), w, hit.getBlockPos(), p, h, hit);
+            return DESK.onUse(w.getBlockState(hit.getBlockPos()), w, hit.getBlockPos(), p, h, hit);
           return ActionResult.PASS;
         });
   }
@@ -47,6 +50,30 @@ public class Arcane implements ModInitializer {
   static class Desk extends Block implements BlockEntityProvider {
     Desk() {
       super(Settings.copy(Blocks.DARK_OAK_PLANKS).nonOpaque().strength(2.5f).luminance(s -> 5));
+      // The model's ribbon is at +Z. Keep pre-facing saves visually unchanged.
+      setDefaultState(getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.SOUTH));
+    }
+
+    @Override
+    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+      builder.add(Properties.HORIZONTAL_FACING);
+    }
+
+    @Override
+    public BlockState getPlacementState(ItemPlacementContext context) {
+      return getDefaultState().with(Properties.HORIZONTAL_FACING,
+          context.getHorizontalPlayerFacing().getOpposite());
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, BlockRotation rotation) {
+      return state.with(Properties.HORIZONTAL_FACING,
+          rotation.rotate(state.get(Properties.HORIZONTAL_FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, BlockMirror mirror) {
+      return rotate(state, mirror.getRotation(state.get(Properties.HORIZONTAL_FACING)));
     }
 
     public BlockEntity createBlockEntity(BlockPos p, BlockState s) {
@@ -55,6 +82,13 @@ public class Arcane implements ModInitializer {
 
     public ActionResult onUse(
         BlockState s, World w, BlockPos pos, PlayerEntity p, Hand h, BlockHitResult hit) {
+      if (p.isSneaking() && p.getStackInHand(h).isOf(Items.STICK)) {
+        if (p.isSpectator() || !p.getAbilities().allowModifyWorld || !w.canPlayerModifyAt(p, pos))
+          return ActionResult.FAIL;
+        if (!w.isClient)
+          w.setBlockState(pos, rotate(s, BlockRotation.CLOCKWISE_90), Block.NOTIFY_ALL);
+        return ActionResult.success(w.isClient);
+      }
       if (!w.isClient && w.getBlockEntity(pos) instanceof State desk)
         Sessions.open((net.minecraft.server.network.ServerPlayerEntity) p, desk, p.isSneaking());
       return ActionResult.success(w.isClient);

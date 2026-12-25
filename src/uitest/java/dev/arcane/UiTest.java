@@ -42,6 +42,26 @@ public final class UiTest implements ClientModInitializer {
     if (!condition) throw new AssertionError(name);
   }
 
+  // The bookmark overhangs the front by 0.25 model units. Inspect the actual baked
+  // vertices to catch swapped north/south models or a missing blockstate variant.
+  void verifyModels(MinecraftClient mc) {
+    for (var state : Arcane.DESK.getStateManager().getStates()) {
+      var facing = state.get(net.minecraft.state.property.Properties.HORIZONTAL_FACING);
+      var model = mc.getBlockRenderManager().getModel(state);
+      boolean ribbon = false;
+      for (var quad : model.getQuads(state, null, net.minecraft.util.math.random.Random.create(1L))) {
+        int[] data = quad.getVertexData();
+        for (int i = 0; i < data.length; i += data.length / 4) {
+          double x = Float.intBitsToFloat(data[i]) - 0.5;
+          double z = Float.intBitsToFloat(data[i + 2]) - 0.5;
+          if (x * facing.getOffsetX() + z * facing.getOffsetZ() > 0.51) ribbon = true;
+        }
+      }
+      require(ribbon, "missing bookmark on " + facing);
+    }
+    System.out.println("DESK MODELS PASS");
+  }
+
   void tick(MinecraftClient mc) {
     ticks++;
     if (stage == 99) return;
@@ -49,6 +69,7 @@ public final class UiTest implements ClientModInitializer {
       throw new AssertionError("UI timeout at stage " + stage + " screen=" + mc.currentScreen);
     if (mc.getOverlay() != null) return;
     if (stage == 0 && mc.currentScreen instanceof TitleScreen) {
+      verifyModels(mc);
       next(1);
       mc.createIntegratedServerLoader()
           .createAndStart(

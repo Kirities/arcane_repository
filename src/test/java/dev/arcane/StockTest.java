@@ -30,6 +30,42 @@ class StockTest {
   }
 
   @Test
+  void categoriesAndFamilies() {
+    assertEquals(2, Stock.category(new ItemStack(Items.DEEPSLATE_REDSTONE_ORE)));
+    assertEquals(8, Stock.category(new ItemStack(Items.POWERED_RAIL)));
+    assertEquals(4, Stock.category(new ItemStack(Items.WATER_BUCKET)));
+    assertEquals(5, Stock.category(new ItemStack(Items.DIAMOND_HORSE_ARMOR)));
+    assertEquals(9, Stock.category(new ItemStack(Items.CRIMSON_STEM)));
+    assertEquals(6, Stock.category(new ItemStack(Items.CARROT)));
+    assertEquals(7, Stock.category(new ItemStack(Items.SPLASH_POTION)));
+    Stock s = warehouse(1);
+    var input = List.of(Items.RED_WOOL, Items.DIAMOND_PICKAXE, Items.IRON_SHOVEL,
+        Items.BLUE_WOOL, Items.OAK_STAIRS, Items.STONE_PICKAXE, Items.GOLD_INGOT,
+        Items.IRON_INGOT, Items.DEEPSLATE_IRON_ORE, Items.RAW_IRON);
+    for (int j = 0; j < input.size(); j++) s.slots[36 + j] = new ItemStack(input.get(j));
+    var before = s.totals();
+    s.arrange();
+    assertEquals(before, s.totals());
+    assertEquals(List.of(Items.OAK_STAIRS, Items.BLUE_WOOL, Items.RED_WOOL,
+        Items.GOLD_INGOT, Items.DEEPSLATE_IRON_ORE, Items.IRON_INGOT, Items.RAW_IRON,
+        Items.DIAMOND_PICKAXE, Items.STONE_PICKAXE, Items.IRON_SHOVEL),
+        Arrays.stream(s.slots, 36, 46).map(ItemStack::getItem).toList());
+  }
+
+  @Test
+  void depositPrefersFamilyButBulkRequiresExactMatch() {
+    Stock s = warehouse(2);
+    s.slots[36] = new ItemStack(Items.OAK_STAIRS);
+    s.slots[90] = new ItemStack(Items.BLUE_WOOL);
+    s.slots[9] = new ItemStack(Items.RED_WOOL, 17);
+    var totals = s.totals();
+    assertEquals(0, s.bulk(true));
+    assertEquals(17, s.deposit(9, 64, false));
+    assertTrue(s.slots[91].isOf(Items.RED_WOOL));
+    assertEquals(totals, s.totals());
+  }
+
+  @Test
   void consolidate() {
     Stock s = warehouse(3);
     s.slots[36] = iron(32);

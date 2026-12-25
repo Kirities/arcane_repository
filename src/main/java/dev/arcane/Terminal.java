@@ -171,10 +171,15 @@ class Terminal extends Screen {
         row.counts.merge(box, s.getCount(), Integer::sum);
       }
     }
+    Map<net.minecraft.item.Item, Stock.SortKey> keys = new IdentityHashMap<>();
     Comparator<Row> cmp =
         switch (order) {
           case 1 -> Comparator.comparingInt(r -> r.count);
-          case 2 -> Comparator.comparingInt(r -> r.type);
+          case 2 -> Comparator.comparing(
+              (Row r) -> keys.computeIfAbsent(r.item.getItem(), Stock.SortKey::of))
+              .thenComparingInt(r -> r.item.getDamage())
+              .thenComparing(r -> Objects.toString(r.item.getNbt(), ""))
+              .thenComparing(Comparator.comparingInt((Row r) -> r.count).reversed());
           case 3 -> Comparator.comparing(r -> Stock.id(r.item));
           default -> Comparator.comparing(r -> r.item.getName().getString());
         };

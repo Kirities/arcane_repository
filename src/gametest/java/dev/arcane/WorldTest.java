@@ -61,6 +61,28 @@ public class WorldTest implements FabricGameTest {
     w.setBlockState(pos, Arcane.DESK.getDefaultState());
     w.setBlockState(pos.south(), Arcane.DESK.getDefaultState());
     var desk = (Arcane.State) w.getBlockEntity(pos);
+    var deskFacing = net.minecraft.state.property.Properties.HORIZONTAL_FACING;
+    var hand = net.minecraft.util.Hand.MAIN_HAND;
+    var hit = new net.minecraft.util.hit.BlockHitResult(Vec3d.ofCenter(pos), Direction.UP, pos, false);
+    desk.smart = true;
+    desk.excluded.add(pos.asLong());
+    q.setSneaking(true);
+    q.setStackInHand(hand, new ItemStack(Items.STICK));
+    for (Direction expected : new Direction[]{Direction.WEST, Direction.NORTH, Direction.EAST, Direction.SOUTH}) {
+      Arcane.DESK.onUse(w.getBlockState(pos), w, pos, q, hand, hit);
+      ctx.assertTrue(w.getBlockState(pos).get(deskFacing) == expected, "rotate " + expected);
+      ctx.assertTrue(w.getBlockEntity(pos) == desk && desk.smart && desk.excluded.contains(pos.asLong()),
+          "rotation retains desk settings");
+      q.setYaw(expected.asRotation());
+      var placement = new ItemPlacementContext(q, hand, new ItemStack(deskItem), hit);
+      ctx.assertTrue(Arcane.DESK.getPlacementState(placement).get(deskFacing) == expected.getOpposite(),
+          "face placer " + expected);
+    }
+    desk.excluded.clear();
+    desk.smart = Arcane.rules.smartDefault;
+    q.setSneaking(false);
+    q.setStackInHand(hand, ItemStack.EMPTY);
+    System.out.println("FACING PASS");
     var other = (Arcane.State) w.getBlockEntity(pos.south());
     var a = pos.east();
     var b = a.east();

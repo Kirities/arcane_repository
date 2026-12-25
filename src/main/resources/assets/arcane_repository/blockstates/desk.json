@@ -1,7 +1,20 @@
 {
   "variants": {
-    "": {
-      "model": "arcane_repository:block/desk"
+    "facing=south": {
+      "model": "arcane_repository:block/desk",
+      "y": 0
+    },
+    "facing=west": {
+      "model": "arcane_repository:block/desk",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "arcane_repository:block/desk",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "arcane_repository:block/desk",
+      "y": 270
     }
   }
 }
