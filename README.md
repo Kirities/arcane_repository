@@ -1,5 +1,10 @@
 # 奥术典藏 · Arcane Repository 1.1.3
 
+[下载模组 1.1.3](dist/arcane_repository-1.1.3.jar) · [独立查找工具](dist/ChestFinder-1.20.1.jar) · [开发记录](docs/WORKLOG.md) · [测试报告](TESTS.md) · [协作规则](AGENTS.md)
+
+![奥术典藏台界面](docs/images/GUI.png)
+
+
 面向 Minecraft Java 1.20.1 的 Fabric 仓库终端。典藏台没有自己的物品栏，存取和整理会修改实体容器。终端只记住整理模式与排除坐标。
 
 升级时四人退出游戏，先备份存档，再用 1.1.3 替换旧版。客户端和房主或独立服务器均请升级。就近整理与整理记录必须由房主或服务器升级后才能生效。不要同时保留两个版本。方块 ID、存档字段和配置格式未变。使用物品期间不处理仓库操作。
