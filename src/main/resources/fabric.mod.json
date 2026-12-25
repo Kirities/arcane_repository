@@ -2,7 +2,7 @@
   "schemaVersion": 1, "accessWidener": "arcane.accesswidener",
   "id": "arcane_repository",
   "name": "Arcane Repository",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -19,5 +19,6 @@
     "java": ">=17"
   }
 }
+
 
 

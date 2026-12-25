@@ -48,6 +48,10 @@ final class Scan {
               || Math.abs(p.getZ() - c.getZ()) > h) continue;
           if (!(entry.getValue() instanceof LootableContainerBlockEntity b) || b.isRemoved())
             continue;
+          if (b.getWorld() != world
+              || !b.getPos().equals(p)
+              || b.getCachedState() != chunk.getBlockState(p)
+              || !b.getType().supports(b.getCachedState())) continue;
           Class<?> t = b.getClass();
           if (!(r.chests && t == ChestBlockEntity.class
               || r.barrels && t == BarrelBlockEntity.class

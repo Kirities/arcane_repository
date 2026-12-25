@@ -148,4 +148,78 @@ class StockTest {
     assertTrue(s.valid());
     assertEquals(counts, s.totals());
   }
+
+  @Test
+  void rollbackEvenWhenRestoreThrows() {
+    var a = iron(50);
+    a.getOrCreateNbt().putByteArray("quest", new byte[] {0, 1, 2});
+    var b = iron(14);
+    var slots =
+        new ArrayList<ItemStack>(List.of(a, b, ItemStack.EMPTY)) {
+          @Override
+          public ItemStack set(int i, ItemStack v) {
+            ItemStack old = super.set(i, v);
+            if (i == 1) throw new IllegalStateException("after write");
+            return old;
+          }
+        };
+    var failure =
+        assertThrows(
+            IllegalStateException.class,
+            () ->
+                Snapshot.apply(
+                    List.of(
+                        new Snapshot.Write(slots, 0, a, ItemStack.EMPTY),
+                        new Snapshot.Write(slots, 1, b, ItemStack.EMPTY),
+                        new Snapshot.Write(slots, 2, ItemStack.EMPTY, iron(64)))));
+    assertEquals(1, failure.getSuppressed().length);
+    assertSame(a, slots.get(0));
+    assertSame(b, slots.get(1));
+    assertTrue(slots.get(2).isEmpty());
+    assertArrayEquals(new byte[] {0, 1, 2}, slots.get(0).getNbt().getByteArray("quest"));
+  }
+
+  @Test
+  void silentRejectionRestoresPriorSlots() {
+    var a = iron(32);
+    var list =
+        new ArrayList<ItemStack>(List.of(a, ItemStack.EMPTY)) {
+          @Override
+          public ItemStack set(int i, ItemStack v) {
+            return i == 1 ? get(i) : super.set(i, v);
+          }
+        };
+    assertThrows(
+        IllegalStateException.class,
+        () ->
+            Snapshot.apply(
+                List.of(
+                    new Snapshot.Write(list, 0, a, ItemStack.EMPTY),
+                    new Snapshot.Write(list, 1, ItemStack.EMPTY, iron(32)))));
+    assertSame(a, list.get(0));
+    assertTrue(list.get(1).isEmpty());
+  }
+
+  @Test
+  void sameNameOnlyDeepTagDiffers() {
+    var s = warehouse(2);
+    for (int i = 0; i < 20; i++) {
+      var item = iron(20);
+      item.setCustomName(Text.literal("Quest relic"));
+      var nested = new NbtCompound();
+      nested.putLongArray("key", new long[] {1, i % 2});
+      NbtList list = new NbtList();
+      list.add(nested);
+      item.getOrCreateNbt().put("story", list);
+      s.slots[36 + i] = item;
+    }
+    var old = s.totals();
+    s.merge();
+    s.arrange();
+    assertEquals(2, old.size());
+    assertEquals(old, s.totals());
+    assertEquals(64, s.take(36, false, false, -1));
+    assertEquals(64, s.deposit(9, 64, false));
+    assertEquals(old, s.totals());
+  }
 }

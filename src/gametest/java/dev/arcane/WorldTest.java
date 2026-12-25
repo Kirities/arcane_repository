@@ -42,8 +42,23 @@ public class WorldTest implements FabricGameTest {
         s.boxes.size() == 1 && s.stock.slots.length == 90,
         "one double chest " + s.boxes + " " + ca.getCachedState() + " " + cb.getCachedState());
     ctx.assertTrue(loot.lootTableId != null, "loot untouched");
+    var plan = s.stock.copy();
+    plan.take(36, false, false, -1);
+    ctx.assertTrue(!s.commit(q, desk, plan), "cannot swap players with identical inventories");
+    ctx.assertTrue(!s.commit(p, other, plan), "cannot swap desks with the same contents");
+    var corrupt = s.stock.copy();
+    corrupt.slots[36].getOrCreateNbt().putString("lore", "changed");
+    ctx.assertTrue(!s.commit(p, desk, corrupt), "reject changed NBT");
+    var extended = java.util.Arrays.copyOf(s.stock.slots, 91);
+    extended[90] = extended[36];
+    extended[36] = ItemStack.EMPTY;
+    ctx.assertTrue(
+        !s.commit(p, desk, new Stock(extended, s.stock.groups)),
+        "reject destination outside physical capacity");
     Stock taken = s.stock.copy();
     ctx.assertTrue(taken.take(36, false, false, -1) == 64 && s.commit(p, desk, taken), "withdraw");
+    taken.slots[9].decrement(1);
+    ctx.assertTrue(p.getInventory().getStack(9).getCount() == 64, "no mutable plan alias");
     Stock duplicate = stale.stock.copy();
     duplicate.take(36, false, false, -1);
     ctx.assertTrue(!stale.commit(q, other, duplicate), "reject stale terminal");
@@ -110,6 +125,9 @@ public class WorldTest implements FabricGameTest {
             + refresh / 2e7
             + " arrange+commit ms "
             + elapsed / 1e6);
+    var pending = new Snapshot(p, desk);
+    w.removeBlock(pos, false);
+    ctx.assertTrue(!pending.commit(p, desk, pending.stock.copy()), "no commit after removal");
     ctx.complete();
   }
 }

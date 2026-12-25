@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.7.4' }
-version='1.0.0'
+version='1.0.1'
 group='dev.arcane'
 repositories { mavenCentral() }
 dependencies {
@@ -15,11 +15,13 @@ test { useJUnitPlatform(); maxHeapSize='1g'; testLogging { events 'passed','fail
 wrapper { distributionUrl='https://downloads.gradle.org/distributions/gradle-8.8-bin.zip' }
 loom { accessWidenerPath = file('src/main/resources/arcane.accesswidener') }
 
-if (project.hasProperty('worldTest')) {
-    sourceSets.main.java.srcDir 'src/gametest/java'
+def networkTest = project.hasProperty('networkTest')
+processResources.inputs.property('networkTest',networkTest)
+if (project.hasProperty('worldTest') || networkTest) {
+    sourceSets.main.java.srcDir(networkTest ? 'src/network/java' : 'src/gametest/java')
     processResources {
         filesMatching('fabric.mod.json') {
-            filter { line -> line.replace('"entrypoints": {','"entrypoints": { "fabric-gametest":["dev.arcane.WorldTest"],') }
+            filter { line -> line.replace('"entrypoints": {','"entrypoints": { "fabric-gametest":["dev.arcane.WorldTest"],').replace('dev.arcane.WorldTest',networkTest ? 'dev.arcane.NetworkTest' : 'dev.arcane.WorldTest') }
         }
     }
     loom.runs {
@@ -28,7 +30,7 @@ if (project.hasProperty('worldTest')) {
             name 'Repository GameTest'
             vmArg '-Dfabric-api.gametest'
             vmArg '-Dfabric-api.gametest.report-file=reports/results.xml'
-            runDir 'build/worldTest'
+            runDir((networkTest ? 'build/networkTest/' : 'build/worldTest/') + UUID.randomUUID().toString())
         }
     }
 }
@@ -47,3 +49,5 @@ if (project.hasProperty('preview')) {
 }
 if(project.hasProperty('ipnDir')) dependencies { modRuntimeOnly fileTree(dir: project.property('ipnDir'), include: '*.jar') }
 if(project.hasProperty('ipnDir')) dependencies { runtimeOnly fileTree(dir: project.property('ipnDir'), include: 'META-INF/jars/*.jar') }
+
+

@@ -1,0 +1,51 @@
+[11:11:10] [Server thread/INFO] (Minecraft) Archivist0 joined the game
+[11:11:10] [Server thread/INFO] (Minecraft) Archivist1 joined the game
+[11:11:10] [Server thread/INFO] (Minecraft) Archivist2 joined the game
+[11:11:10] [Server thread/INFO] (Minecraft) Archivist3 joined the game
+[11:11:11] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 1 tick 20
+[11:11:11] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 2 tick 22
+[11:11:11] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 20 tick 24
+[11:11:11] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 21 tick 28
+[11:11:11] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 22 tick 32
+[11:11:11] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 3 tick 34
+[11:11:11] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 4 tick 36
+[11:11:11] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 5 tick 38
+[11:11:11] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 6 tick 40
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 7 tick 192
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 8 tick 200
+[11:11:12] [Server thread/INFO] (Minecraft) Archivist0 lost connection: Disconnected
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 9 tick 202
+[11:11:12] [Server thread/INFO] (Minecraft) Archivist0 joined the game
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 10 tick 208
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 11 tick 210
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 23 tick 242
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 8 tick 250
+[11:11:12] [Server thread/INFO] (Minecraft) Archivist0 lost connection: Disconnected
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 9 tick 252
+[11:11:12] [Server thread/INFO] (Minecraft) Archivist0 joined the game
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 10 tick 256
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 11 tick 258
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 12 tick 282
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 13 tick 284
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 14 tick 286
+[11:11:12] [Server thread/INFO] (Minecraft) [STDOUT]: TCP FOUR CLIENTS OK checks=55 reconnects=2 rounds=40 keys=11 items=1574
+[11:11:12] [Server thread/INFO] (Minecraft) All 1 required tests passed :)
+[11:11:12] [Server thread/INFO] (Minecraft) Archivist1 lost connection: Disconnected
+[11:11:12] [Server thread/INFO] (Minecraft) Archivist3 lost connection: Disconnected
+BUILD SUCCESSFUL in 23s
+[11:11:39] [Server thread/INFO] (Minecraft) [STDOUT]: 100 DOUBLE CHESTS: mean refresh ms 1.493685 arrange+commit ms 50.9642
+[11:11:39] [Server thread/INFO] (Minecraft) All 1 required tests passed :)
+BUILD SUCCESSFUL in 27s
+> Task :remapJar
+StockTest > consolidate() PASSED
+StockTest > virtualTake() PASSED
+StockTest > stress() STANDARD_OUT
+StockTest > stress() PASSED
+StockTest > silentRejectionRestoresPriorSlots() PASSED
+StockTest > exactTags() PASSED
+StockTest > protect() PASSED
+StockTest > shulkers() PASSED
+StockTest > rollbackEvenWhenRestoreThrows() PASSED
+StockTest > sameNameOnlyDeepTagDiffers() PASSED
+StockTest > noSpace() PASSED
+BUILD SUCCESSFUL in 18s

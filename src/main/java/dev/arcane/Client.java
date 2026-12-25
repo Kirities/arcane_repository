@@ -29,7 +29,7 @@ public class Client implements ClientModInitializer {
           mc.execute(
               () -> {
                 try {
-                  receive(mc, data);
+                  if (mc.getNetworkHandler() == handler) receive(mc, data);
                 } finally {
                   data.release();
                 }

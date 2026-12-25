@@ -29,12 +29,16 @@ final class Sessions {
           server.execute(
               () -> {
                 Sessions session = active.get(p);
-                if (session == null || token != session.token) return;
+                if (session == null || token != session.token || h != p.networkHandler) return;
+                if (!connected(p)) {
+                  active.remove(p, session);
+                  return;
+                }
                 if (op == CLOSE) {
                   active.remove(p);
                   return;
                 }
-                if (seq != session.last + 1) return;
+                if (op < TAKE || op > EXCLUDE || seq <= 0 || seq != session.last + 1) return;
                 session.last = seq;
                 session.update(rev, op, index, arg);
               });
@@ -71,8 +75,18 @@ final class Sessions {
     this.settings = settings;
   }
 
+  static boolean connected(ServerPlayerEntity p) {
+    return p.networkHandler != null
+        && p.networkHandler.player == p
+        && p.networkHandler.isConnectionOpen()
+        && !p.isDisconnected()
+        && p.getServerWorld().getServer().getPlayerManager().getPlayer(p.getUuid()) == p;
+  }
+
   boolean valid() {
-    return p.isAlive()
+    return connected(p)
+        && p.isAlive()
+        && !p.isUsingItem()
         && !p.isRemoved()
         && !p.isSpectator()
         && p.getAbilities().allowModifyWorld
@@ -87,8 +101,8 @@ final class Sessions {
   }
 
   void stop() {
-    active.remove(p);
-    ServerPlayNetworking.send(p, Arcane.ID, packet(0));
+    active.remove(p, this);
+    if (connected(p)) ServerPlayNetworking.send(p, Arcane.ID, packet(0));
   }
 
   void update(int rev, int op, int index, int arg) {
@@ -111,8 +125,8 @@ final class Sessions {
       view = now;
     } catch (RuntimeException ex) {
       LOG.error("Terminal session stopped at {}", desk.getPos(), ex);
-      p.sendMessage(Text.translatable("ar.error"), false);
       stop();
+      if (connected(p)) p.sendMessage(Text.translatable("ar.error"), false);
     }
   }
 
@@ -145,7 +159,7 @@ final class Sessions {
       }
     }
     if (moved == 0) return op == BULK ? "none" : "full";
-    if (!before.commit(p, desk, plan)) return "unsafe";
+    if (!valid() || !before.commit(p, desk, plan)) return "unsafe";
     if (op == SORT && Arcane.rules.sound)
       p.playSound(
           SoundEvents.ITEM_BOOK_PAGE_TURN, net.minecraft.sound.SoundCategory.PLAYERS, .6f, 1f);

@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.arcane.StockTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T16:11:59" time="0.429">
+  <properties />
+  <testcase name="consolidate()" classname="dev.arcane.StockTest" time="0.029" />
+  <testcase name="virtualTake()" classname="dev.arcane.StockTest" time="0.001" />
+  <testcase name="stress()" classname="dev.arcane.StockTest" time="0.276" />
+  <testcase name="silentRejectionRestoresPriorSlots()" classname="dev.arcane.StockTest" time="0.013" />
+  <testcase name="exactTags()" classname="dev.arcane.StockTest" time="0.048" />
+  <testcase name="protect()" classname="dev.arcane.StockTest" time="0.006" />
+  <testcase name="shulkers()" classname="dev.arcane.StockTest" time="0.003" />
+  <testcase name="rollbackEvenWhenRestoreThrows()" classname="dev.arcane.StockTest" time="0.009" />
+  <testcase name="sameNameOnlyDeepTagDiffers()" classname="dev.arcane.StockTest" time="0.032" />
+  <testcase name="noSpace()" classname="dev.arcane.StockTest" time="0.001" />
+</testsuite>
