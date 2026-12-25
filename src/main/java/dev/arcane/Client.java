@@ -23,7 +23,7 @@ public class Client implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(
             new KeyBinding("ar.bind", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "ar.title"));
     ClientPlayNetworking.registerGlobalReceiver(
-        Arcane.ID,
+        Sessions.CHANNEL,
         (mc, handler, buf, sender) -> {
           var data = new PacketByteBuf(buf.copy());
           mc.execute(
@@ -37,7 +37,11 @@ public class Client implements ClientModInitializer {
         });
   }
 
-  record Box(BlockPos pos, int size, boolean excluded) {}
+  record Box(BlockPos pos, int size, boolean excluded, String label) {
+    boolean signed() {
+      return label != null;
+    }
+  }
 
   static void receive(MinecraftClient mc, PacketByteBuf b) {
     long token = b.readLong();
@@ -62,7 +66,8 @@ public class Client implements ClientModInitializer {
       t.smart = b.readBoolean();
       t.allow = b.readBoolean();
       String message = b.readString();
-      if (!message.isEmpty()) {
+      if (message.equals("scope")) t.scopeChanged = true;
+      else if (!message.isEmpty()) {
         t.message = message;
         t.until = System.currentTimeMillis() + 1900;
       }
@@ -71,12 +76,22 @@ public class Client implements ClientModInitializer {
         Arrays.fill(t.slots, ItemStack.EMPTY);
         t.boxes.clear();
         int n = b.readInt();
+        t.selected = b.readInt();
         for (int i = 0; i < n; i++)
-          t.boxes.add(new Box(b.readBlockPos(), b.readInt(), b.readBoolean()));
+          t.boxes.add(
+              new Box(
+                  b.readBlockPos(),
+                  b.readInt(),
+                  b.readBoolean(),
+                  b.readBoolean() ? b.readString() : null));
       }
     } else if (t != null && kind == 2) {
       while (b.isReadable()) t.slots[b.readInt()] = b.readItemStack();
     } else if (t != null && kind == 3) {
+      if (t.scopeChanged) {
+        t.resetScope();
+        t.scopeChanged = false;
+      }
       t.rebuild();
       t.loading = false;
     }

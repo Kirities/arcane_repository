@@ -11,13 +11,23 @@ import net.minecraft.text.Text;
 import org.slf4j.*;
 
 final class Sessions {
+  static final net.minecraft.util.Identifier CHANNEL =
+      new net.minecraft.util.Identifier("arcane_repository", "vault_v2");
+  Scan.Box selected;
   static final Logger LOG = LoggerFactory.getLogger("arcane_repository");
   static final Map<ServerPlayerEntity, Sessions> active = new HashMap<>();
-  static final int CLOSE = 0, TAKE = 1, PUT = 2, BULK = 3, SORT = 4, MODE = 5, EXCLUDE = 6;
+  static final int CLOSE = 0,
+      TAKE = 1,
+      PUT = 2,
+      BULK = 3,
+      SORT = 4,
+      MODE = 5,
+      EXCLUDE = 6,
+      SELECT = 7;
 
   static void init() {
     ServerPlayNetworking.registerGlobalReceiver(
-        Arcane.ID,
+        CHANNEL,
         (server, p, h, b, sender) -> {
           if (b.readableBytes() != 25) return;
           long token = b.readLong();
@@ -38,7 +48,7 @@ final class Sessions {
                   active.remove(p);
                   return;
                 }
-                if (op < TAKE || op > EXCLUDE || seq <= 0 || seq != session.last + 1) return;
+                if (op < TAKE || op > SELECT || seq <= 0 || seq != session.last + 1) return;
                 session.last = seq;
                 session.update(rev, op, index, arg);
               });
@@ -102,7 +112,7 @@ final class Sessions {
 
   void stop() {
     active.remove(p, this);
-    if (connected(p)) ServerPlayNetworking.send(p, Arcane.ID, packet(0));
+    if (connected(p)) ServerPlayNetworking.send(p, CHANNEL, packet(0));
   }
 
   void update(int rev, int op, int index, int arg) {
@@ -111,14 +121,19 @@ final class Sessions {
         stop();
         return;
       }
-      Snapshot now = new Snapshot(p, desk);
+      Snapshot now = new Snapshot(p, desk, selected);
+      if (selected != null && now.parts.isEmpty()) {
+        stop();
+        p.sendMessage(Text.translatable("ar.signChanged"), true);
+        return;
+      }
       boolean changed = !now.matches(view);
       String status = "";
       if (op >= 0) {
         if (rev != revision || changed) status = "changed";
         else {
           status = act(now, op, index, arg);
-          now = new Snapshot(p, desk);
+          now = new Snapshot(p, desk, selected);
         }
       } else if (!changed) return;
       send(now, status);
@@ -131,6 +146,16 @@ final class Sessions {
   }
 
   String act(Snapshot before, int op, int i, int arg) {
+    if (op == SELECT) {
+      if (i == -1) selected = null;
+      else if (i >= 0
+          && i < before.boxes.size()
+          && before.boxes.get(i).signed()
+          && !before.boxes.get(i).excluded()) selected = before.boxes.get(i);
+      else return "changed";
+      return "scope";
+    }
+    if (before.selected != null && op != TAKE && op != PUT) return "manual";
     if (op == MODE && Arcane.rules.classification) {
       desk.smart = !desk.smart;
       desk.markDirty();
@@ -176,7 +201,10 @@ final class Sessions {
   }
 
   void send(Snapshot now, String status) {
-    boolean reset = view == null || !now.boxes.equals(view.boxes);
+    boolean reset =
+        view == null
+            || !Objects.equals(now.selected, view.selected)
+            || !now.boxes.equals(view.boxes);
     var header = packet(1);
     header.writeInt(++revision);
     header.writeInt(last);
@@ -189,13 +217,16 @@ final class Sessions {
     if (reset) {
       header.writeInt(now.stock.slots.length);
       header.writeInt(now.boxes.size());
+      header.writeInt(now.selected == null ? -1 : now.boxes.indexOf(now.selected));
       for (var box : now.boxes) {
         header.writeBlockPos(box.pos());
         header.writeInt(box.size());
         header.writeBoolean(box.excluded());
+        header.writeBoolean(box.signed());
+        if (box.signed()) header.writeString(box.label());
       }
     }
-    ServerPlayNetworking.send(p, Arcane.ID, header);
+    ServerPlayNetworking.send(p, CHANNEL, header);
     var part = packet(2);
     int bytes = 0;
     for (int i = 0; i < now.stock.slots.length; i++) {
@@ -209,11 +240,11 @@ final class Sessions {
       if (part.writerIndex() > 24576) {
         bytes += part.writerIndex();
         if (bytes > 4000000) throw new IllegalArgumentException("Oversized view");
-        ServerPlayNetworking.send(p, Arcane.ID, part);
+        ServerPlayNetworking.send(p, CHANNEL, part);
         part = packet(2);
       }
     }
-    ServerPlayNetworking.send(p, Arcane.ID, part);
-    ServerPlayNetworking.send(p, Arcane.ID, packet(3));
+    ServerPlayNetworking.send(p, CHANNEL, part);
+    ServerPlayNetworking.send(p, CHANNEL, packet(3));
   }
 }

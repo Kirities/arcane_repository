@@ -29,8 +29,8 @@
   "ar.h3": "Cycle display order",
   "ar.h4": "Reverse order",
   "ar.h5": "Change this desk’s sorting mode",
-  "ar.h6": "Reorganize connected inventories",
-  "ar.h7": "Deposit matching items",
+  "ar.h6": "Sort main storage only",
+  "ar.h7": "Stow matching items in main only",
   "ar.h8": "Clear search and category",
   "ar.error": "Repository closed. Check the log.",
   "ar.changed": "Stock changed. Retry.",
@@ -51,5 +51,14 @@
   "ar.c7": "Brew",
   "ar.c8": "Circuit",
   "ar.c9": "Nature",
-  "ar.c10": "Other"
+  "ar.c10": "Other",
+  "ar.signs": "Signs %s ▾",
+  "ar.choose": "Select vault",
+  "ar.chooseHint": "Select a vault by name",
+  "ar.manual": "Signed boxes are manual only",
+  "ar.locked": "Locked",
+  "ar.main": "Main",
+  "ar.unnamed": "Blank sign",
+  "ar.signChanged": "Signed box changed. Reopen the desk.",
+  "ar.tabHint": "Switch between main and signed boxes"
 }

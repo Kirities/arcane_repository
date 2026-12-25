@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.7.4' }
-version='1.0.1'
+version='1.1.0'
 group='dev.arcane'
 repositories { mavenCentral() }
 dependencies {
@@ -49,5 +49,6 @@ if (project.hasProperty('preview')) {
 }
 if(project.hasProperty('ipnDir')) dependencies { modRuntimeOnly fileTree(dir: project.property('ipnDir'), include: '*.jar') }
 if(project.hasProperty('ipnDir')) dependencies { runtimeOnly fileTree(dir: project.property('ipnDir'), include: 'META-INF/jars/*.jar') }
+
 
 

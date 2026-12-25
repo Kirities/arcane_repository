@@ -43,7 +43,12 @@ public class NetworkTest implements FabricGameTest {
 
     Bot(int i, int port) {
       name = "Archivist" + i;
-      link = ClientConnection.connect(new InetSocketAddress("127.0.0.1", port), false);
+      link = new ClientConnection(NetworkSide.CLIENTBOUND);
+      var channel =
+          ClientConnection.connect(new InetSocketAddress("127.0.0.1", port), false, link)
+              .syncUninterruptibly()
+              .channel();
+      channel.eventLoop().submit(() -> {}).syncUninterruptibly();
       link.setPacketListener(listener(ClientLoginPacketListener.class));
       link.send(new HandshakeC2SPacket("127.0.0.1", port, NetworkState.LOGIN));
       link.send(new LoginHelloC2SPacket(name, Optional.empty()));
@@ -82,7 +87,7 @@ public class NetworkTest implements FabricGameTest {
                     && s.getSyncId() != 0
                     && s.getSyncId() == screen) physicalRevision = s.getRevision();
                 if (packet instanceof CustomPayloadS2CPacket payload
-                    && payload.getChannel().equals(Arcane.ID)) {
+                    && payload.getChannel().equals(Sessions.CHANNEL)) {
                   var data = payload.getData();
                   try {
                     long id = data.readLong();
@@ -133,7 +138,7 @@ public class NetworkTest implements FabricGameTest {
       data.writeByte(op);
       data.writeInt(slot);
       data.writeInt(arg);
-      link.send(new CustomPayloadC2SPacket(Arcane.ID, data));
+      link.send(new CustomPayloadC2SPacket(Sessions.CHANNEL, data));
     }
 
     void act(int op, int slot) {
@@ -184,6 +189,7 @@ public class NetworkTest implements FabricGameTest {
     System.out.println("TCP stage " + stage + " tick " + ctx.getTick());
   }
 
+  ItemStack[] protectedSlots;
   int round, checks, reconnects;
   long oldToken;
   int oldRev;
@@ -249,7 +255,8 @@ public class NetworkTest implements FabricGameTest {
           || b.ack != b.seq
           || b.revision != session.revision
           || b.token != session.token
-          || !new Snapshot(player(i), session.desk).matches(session.view)) return false;
+          || !new Snapshot(player(i), session.desk, session.selected).matches(session.view))
+        return false;
       var shown = b.visible;
       var actual = session.view.stock.slots;
       ctx.assertTrue(shown != null && shown.length == actual.length, "wire size");
@@ -339,6 +346,98 @@ public class NetworkTest implements FabricGameTest {
             if (!Sessions.active.containsKey(player(i))) bots[i].open(base.east(i % 2));
           }
         if (Arrays.stream(bots).allMatch(b -> b.revision > 0)) {
+          protectedSlots = bots[0].visible.clone();
+          bots[0].act(Sessions.SORT, 0);
+          w.setBlockState(
+              base.north(3),
+              Blocks.BAMBOO_WALL_SIGN.getDefaultState().with(WallSignBlock.FACING, Direction.NORTH),
+              2);
+          stage(30);
+        }
+      }
+      case 30 -> {
+        if (synced()) {
+          verify();
+          ctx.assertTrue(
+              bots[0].status.equals("changed") && bots[0].visible.length == 63, "sign during sort");
+          bots[0].act(Sessions.SELECT, 0);
+          stage(31);
+        }
+      }
+      case 31 -> {
+        if (synced()) {
+          ctx.assertTrue(
+              bots[0].visible.length == 90 && bots[1].visible.length == 63, "independent vaults");
+          bots[0].act(Sessions.SORT, 0);
+          bots[1].act(Sessions.SORT, 0);
+          stage(32);
+        }
+      }
+      case 32 -> {
+        if (synced()) {
+          ctx.assertTrue(
+              bots[0].status.equals("manual") && bots[1].status.equals("sorted"),
+              "server sort isolation");
+          bots[0].act(Sessions.BULK, 0);
+          bots[1].act(Sessions.BULK, 0);
+          stage(33);
+        }
+      }
+      case 33 -> {
+        if (synced()) {
+          verify();
+          ctx.assertTrue(
+              bots[0].status.equals("manual") && bots[1].status.equals("none"),
+              "no automatic deposits");
+          var b = bots[0];
+          for (int i = 36; i < 90; i++)
+            ctx.assertTrue(
+                ItemStack.areEqual(b.visible[i], protectedSlots[i]), "protected slot " + i);
+          b.send(b.token, b.revision, ++b.seq, Sessions.TAKE, 38, 1);
+          stage(34);
+        }
+      }
+      case 34 -> {
+        if (synced()) {
+          verify();
+          ctx.assertTrue(
+              bots[0].visible[9].getCount() == 17 && bots[0].visible[38].isEmpty(), "manual take");
+          bots[0].act(Sessions.PUT, 9);
+          stage(35);
+        }
+      }
+      case 35 -> {
+        if (synced()) {
+          verify();
+          ctx.assertTrue(
+              bots[0].visible[9].isEmpty() && bots[0].visible[44].getCount() == 40,
+              "manual deposit");
+          bots[0].act(Sessions.TAKE, 36);
+          w.setBlockState(base.north(3), Blocks.AIR.getDefaultState(), 2);
+          stage(36);
+        }
+      }
+      case 36 -> {
+        var b = bots[0];
+        if (b.closed) {
+          ctx.assertTrue(
+              player(0).getInventory().getStack(9).isEmpty(), "removed sign invalidates take");
+          verify();
+          b.closed = false;
+          b.revision = 0;
+          b.ack = 0;
+          b.seq = 0;
+          b.status = "";
+          b.open(base);
+          stage(37);
+        }
+      }
+      case 37 -> {
+        if (synced()) {
+          ctx.assertTrue(bots[0].visible.length == 117, "unsigned again");
+          System.out.println(
+              "SIGNED TCP PASS: both halves isolated, sort/bulk blocked, manual take/put, stale"
+                  + " requests");
           oldRev = bots[0].revision;
           bots[3].open(base.north(2).east());
           stage(20);

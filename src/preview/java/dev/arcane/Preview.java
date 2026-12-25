@@ -20,7 +20,21 @@ public class Preview implements ClientModInitializer {
             Terminal t =
                 new Terminal(1, false) {
                   void request(int op, int i, int arg) {
-                    if (op == Sessions.SORT) seq++;
+                    if (op == Sessions.SELECT) {
+                      selected = i;
+                      resetScope();
+                      if (i == 3) {
+                        slots = Arrays.copyOf(slots, 90);
+                        Arrays.fill(slots, 36, 90, ItemStack.EMPTY);
+                        slots[36] = new ItemStack(Items.ENCHANTED_BOOK);
+                        slots[37] = new ItemStack(Items.WRITABLE_BOOK);
+                        slots[38] = new ItemStack(Items.AMETHYST_SHARD, 16);
+                        slots[39] = new ItemStack(Items.ENDER_EYE, 4);
+                        slots[40] = new ItemStack(Items.NETHER_STAR);
+                        slots[41] = new ItemStack(Items.FILLED_MAP);
+                      }
+                      rebuild();
+                    } else if (op == Sessions.SORT || op == Sessions.BULK) seq++;
                   }
                 };
             mc.setScreen(t);
@@ -29,7 +43,10 @@ public class Preview implements ClientModInitializer {
             t.slots = new ItemStack[198];
             Arrays.fill(t.slots, ItemStack.EMPTY);
             for (int n = 0; n < 3; n++)
-              t.boxes.add(new Client.Box(new BlockPos(21 + n, 64, 57), 54, false));
+              t.boxes.add(new Client.Box(new BlockPos(21 + n, 64, 57), 54, false, null));
+            t.boxes.add(new Client.Box(new BlockPos(24, 64, 57), 54, false, "遗迹藏品"));
+            t.boxes.add(new Client.Box(new BlockPos(26, 64, 57), 27, false, "远征补给"));
+            t.boxes.add(new Client.Box(new BlockPos(28, 64, 57), 54, false, ""));
             Item[] items = {
               Items.IRON_INGOT,
               Items.GOLD_INGOT,
@@ -104,7 +121,29 @@ public class Preview implements ClientModInitializer {
             if (t.seq != 1) throw new AssertionError("R repeat");
             System.out.println("PREVIEW SEARCH AND R PASSED");
           }
-          if (ticks == 34) {
+          if (ticks == 20) {
+            var t = (Terminal) mc.currentScreen;
+            t.mouseClicked(t.x + 121, t.y + 10, 0);
+            if (!t.chooser || t.signed.size() != 3) throw new AssertionError("vault list");
+          }
+          if (ticks == 27) {
+            try (var image = ScreenshotRecorder.takeScreenshot(mc.getFramebuffer())) {
+              image.writeTo(Path.of("sign-list.png"));
+            } catch (Exception e) {
+              throw new RuntimeException(e);
+            }
+            var t = (Terminal) mc.currentScreen;
+            t.mouseClicked(t.x + 50, t.y + 60, 0);
+            if (t.selected != 3 || t.connected != 1 || t.rows.size() != 6)
+              throw new AssertionError("select signed");
+            t.keyPressed(82, 19, 0);
+            t.keyReleased(82, 19, 0);
+            t.mouseClicked(t.x + 195, t.y + 162, 0);
+            t.mouseClicked(t.x + 195, t.y + 184, 0);
+            if (t.seq != 1) throw new AssertionError("R, button or stow leaked");
+            System.out.println("SIGNED UI PASS");
+          }
+          if (ticks == 40) {
             try (var image = ScreenshotRecorder.takeScreenshot(mc.getFramebuffer())) {
               image.writeTo(Path.of("terminal.png"));
             } catch (Exception e) {

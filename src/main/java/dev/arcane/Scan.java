@@ -7,11 +7,19 @@ import net.minecraft.block.enums.ChestType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.chunk.*;
 
 final class Scan {
   record Box(
-      LootableContainerBlockEntity first, LootableContainerBlockEntity second, boolean excluded) {
+      LootableContainerBlockEntity first,
+      LootableContainerBlockEntity second,
+      boolean excluded,
+      String label) {
+    boolean signed() {
+      return label != null;
+    }
+
     BlockPos pos() {
       return first.getPos();
     }
@@ -29,6 +37,50 @@ final class Scan {
         }
       desk.markDirty();
     }
+  }
+
+  // Null means no attached sign. Empty text is still a lock.
+  private record Marker(boolean known, String label) {}
+
+  static boolean attached(BlockState state, Direction fromBox) {
+    Block block = state.getBlock();
+    if (block instanceof WallSignBlock) return state.get(WallSignBlock.FACING) == fromBox;
+    if (block instanceof WallHangingSignBlock)
+      return fromBox.getAxis().isHorizontal()
+          && state.get(WallHangingSignBlock.FACING).getAxis() != fromBox.getAxis();
+    if (block instanceof HangingSignBlock) return fromBox == Direction.DOWN;
+    return block instanceof SignBlock && fromBox == Direction.UP;
+  }
+
+  private static Marker marker(ServerPlayerEntity player, BlockPos pos) {
+    var chunks = player.getServerWorld().getChunkManager();
+    String label = null;
+    for (Direction d : Direction.values()) {
+      var at = pos.offset(d);
+      var chunk = chunks.getWorldChunk(at.getX() >> 4, at.getZ() >> 4, false);
+      // Don't include an unchecked container in automatic operations at a chunk edge.
+      if (chunk == null) return new Marker(false, null);
+      if (!attached(chunk.getBlockState(at), d)) continue;
+      label = "";
+      if (chunk.getBlockEntities().get(at) instanceof SignBlockEntity sign) {
+        for (var side : List.of(sign.getFrontText(), sign.getBackText()))
+          for (int i = 0; i < 4; i++) {
+            String line =
+                side.getMessage(i, player.shouldFilterText())
+                    .getString()
+                    .replaceAll("§.|[\\p{Cc}\\p{Cf}]", "")
+                    .strip();
+            if (!line.isEmpty())
+              return new Marker(
+                  true,
+                  line.substring(
+                      0,
+                      line.offsetByCodePoints(
+                          0, Math.min(24, line.codePointCount(0, line.length())))));
+          }
+      }
+    }
+    return new Marker(true, label);
   }
 
   static List<Box> find(ServerPlayerEntity player, Arcane.State desk) {
@@ -81,7 +133,12 @@ final class Scan {
       boolean excluded =
           desk.excluded.contains(b.getPos().asLong())
               || partner != null && desk.excluded.contains(partner.getPos().asLong());
-      boxes.add(new Box(b, partner, excluded));
+      var first = marker(player, b.getPos());
+      var other = partner == null ? new Marker(true, null) : marker(player, partner.getPos());
+      if (!first.known || !other.known) continue;
+      String label = first.label;
+      if ((label == null || label.isEmpty()) && other.label != null) label = other.label;
+      boxes.add(new Box(b, partner, excluded, label));
       if (boxes.size() >= r.maxContainers) break;
     }
     return boxes;

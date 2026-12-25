@@ -36,6 +36,86 @@ public class WorldTest implements FabricGameTest {
     var cb = (ChestBlockEntity) w.getBlockEntity(b);
     ca.setStack(0, new ItemStack(Items.IRON_INGOT, 32));
     cb.setStack(0, new ItemStack(Items.IRON_INGOT, 50));
+    int variants = 0;
+    for (Block block : net.minecraft.registry.Registries.BLOCK) {
+      if (!(block instanceof AbstractSignBlock)) continue;
+      var state = block.getDefaultState();
+      if (block instanceof WallSignBlock) {
+        for (var d : Direction.Type.HORIZONTAL) {
+          var facing = state.with(WallSignBlock.FACING, d);
+          ctx.assertTrue(
+              Scan.attached(facing, d) && !Scan.attached(facing, d.getOpposite()),
+              "wall orientation");
+        }
+      } else if (block instanceof WallHangingSignBlock) {
+        ctx.assertTrue(
+            Scan.attached(state.with(WallHangingSignBlock.FACING, Direction.EAST), Direction.NORTH)
+                && !Scan.attached(
+                    state.with(WallHangingSignBlock.FACING, Direction.NORTH), Direction.NORTH),
+            "side support");
+      } else
+        ctx.assertTrue(
+            Scan.attached(state, block instanceof HangingSignBlock ? Direction.DOWN : Direction.UP),
+            "vertical signs");
+      variants++;
+    }
+    ctx.assertTrue(variants >= 44, "vanilla sign coverage");
+    for (var half : java.util.List.of(a, b)) {
+      var old = new Snapshot(p, desk);
+      var signPos = half.north();
+      w.setBlockState(
+          signPos,
+          Blocks.CHERRY_WALL_SIGN.getDefaultState().with(WallSignBlock.FACING, Direction.SOUTH),
+          2);
+      ctx.assertTrue(new Snapshot(p, desk).stock.slots.length == 90, "sign faces wrong way");
+      w.setBlockState(
+          signPos,
+          Blocks.OAK_WALL_SIGN.getDefaultState().with(WallSignBlock.FACING, Direction.NORTH),
+          2);
+      var locked = new Snapshot(p, desk);
+      ctx.assertTrue(
+          locked.stock.slots.length == 36 && locked.boxes.get(0).signed(),
+          "both halves protected by blank sign");
+      var merge = old.stock.copy();
+      merge.merge();
+      ctx.assertTrue(!old.commit(p, desk, merge), "late sign blocks plan");
+      var sign = (SignBlockEntity) w.getBlockEntity(signPos);
+      sign.setText(sign.getFrontText().withMessage(0, net.minecraft.text.Text.literal("卷轴")), true);
+      var box = new Snapshot(p, desk).boxes.get(0);
+      ctx.assertTrue("卷轴".equals(box.label()), "plain label");
+      var manual = new Snapshot(p, desk, box);
+      ctx.assertTrue(manual.stock.slots.length == 90, "selected double chest");
+      w.setBlockState(signPos, Blocks.AIR.getDefaultState(), 2);
+      ctx.assertTrue(!manual.commit(p, desk, manual.stock.copy()), "removed sign invalidates view");
+    }
+    // Two separately signed, identical items must never spill into each other.
+    var one = pos.west();
+    var two = pos.west(3);
+    for (var location : java.util.List.of(one, two)) {
+      w.setBlockState(location, Blocks.CHEST.getDefaultState(), 2);
+      w.setBlockState(location.up(), Blocks.SPRUCE_SIGN.getDefaultState(), 2);
+      var chestEntity = (ChestBlockEntity) w.getBlockEntity(location);
+      for (int j = 0; j < 27; j++)
+        chestEntity.setStack(j, new ItemStack(Items.IRON_INGOT, location.equals(one) ? 64 : 1));
+    }
+    var allBoxes = new Snapshot(p, desk);
+    var selected =
+        allBoxes.boxes.stream().filter(entry -> entry.pos().equals(one)).findFirst().orElseThrow();
+    p.getInventory().setStack(9, new ItemStack(Items.IRON_INGOT, 5));
+    var only = new Snapshot(p, desk, selected);
+    ctx.assertTrue(
+        only.stock.slots.length == 63 && only.stock.copy().deposit(9, 64, false) == 0,
+        "full signed destination never overflows");
+    ctx.assertTrue(
+        allBoxes.stock.slots.length == 90 && new Snapshot(p, desk).stock.groups.size() == 1,
+        "main excludes both signs");
+    p.getInventory().setStack(9, ItemStack.EMPTY);
+    for (var location : java.util.List.of(one, two)) {
+      ((ChestBlockEntity) w.getBlockEntity(location)).clear();
+      w.setBlockState(location.up(), Blocks.AIR.getDefaultState(), 2);
+      w.setBlockState(location, Blocks.AIR.getDefaultState(), 2);
+    }
+    System.out.println("SIGN WORLD PASS variants=" + variants);
     var s = new Snapshot(p, desk);
     var stale = new Snapshot(q, other);
     ctx.assertTrue(

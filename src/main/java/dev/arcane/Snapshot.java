@@ -14,14 +14,22 @@ final class Snapshot {
   private final Arcane.State terminal;
   private boolean consumed;
 
+  final Scan.Box selected;
+
   Snapshot(ServerPlayerEntity player, Arcane.State desk) {
+    this(player, desk, null);
+  }
+
+  Snapshot(ServerPlayerEntity player, Arcane.State desk, Scan.Box selected) {
+    this.selected = selected;
     owner = player;
     terminal = desk;
     boxes = Scan.find(player, desk);
     smart = desk.smart && Arcane.rules.classification;
     List<Stock.Group> groups = new ArrayList<>();
     for (var box : boxes)
-      if (!box.excluded()) {
+      if (!box.excluded()
+          && (selected == null ? !box.signed() : box.signed() && box.equals(selected))) {
         int start = 36 + 27 * parts.size();
         parts.add(box.first());
         if (box.second() != null) parts.add(box.second());
@@ -47,6 +55,7 @@ final class Snapshot {
         && owner == other.owner
         && terminal == other.terminal
         && smart == other.smart
+        && Objects.equals(selected, other.selected)
         && boxes.equals(other.boxes)
         && Arrays.equals(
             stock.slots, other.stock.slots, (a, b) -> ItemStack.areEqual(a, b) ? 0 : 1);
@@ -69,6 +78,7 @@ final class Snapshot {
   }
 
   boolean commit(ServerPlayerEntity p, Arcane.State desk, Stock after) {
+    if (selected != null && parts.isEmpty()) return false;
     if (consumed
         || !live(p, desk)
         || stock.slots.length != after.slots.length
@@ -101,7 +111,7 @@ final class Snapshot {
       journal.add(new Write(list, local(i), list.get(local(i)), next.copy()));
     }
     // Last check after all inventory callbacks. Never yield or notify during the writes.
-    if (!matches(new Snapshot(p, desk)) || !live(p, desk)) return false;
+    if (!matches(new Snapshot(p, desk, selected)) || !live(p, desk)) return false;
     consumed = true;
     apply(journal);
     // A neighbour callback can throw or destroy a block. All affected chunks must
