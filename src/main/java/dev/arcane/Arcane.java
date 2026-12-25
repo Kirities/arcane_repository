@@ -2,6 +2,7 @@ package dev.arcane;
 
 import java.util.*;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.*;
@@ -27,6 +28,8 @@ public class Arcane implements ModInitializer {
     rules = Rules.load(false, Rules.class);
     Registry.register(Registries.BLOCK, ID, DESK);
     Registry.register(Registries.ITEM, ID, new BlockItem(DESK, new Item.Settings()));
+    ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL)
+        .register(entries -> entries.addAfter(Items.LECTERN, DESK));
     type =
         Registry.register(
             Registries.BLOCK_ENTITY_TYPE,

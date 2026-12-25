@@ -16,6 +16,16 @@ public class WorldTest implements FabricGameTest {
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
   public void warehouse(TestContext ctx) {
     var w = ctx.getWorld();
+    ItemGroups.updateDisplayContext(w.getEnabledFeatures(), false, w.getRegistryManager());
+    var functional = net.minecraft.registry.Registries.ITEM_GROUP.get(ItemGroups.FUNCTIONAL);
+    var items = functional.getDisplayStacks().stream().map(ItemStack::getItem).toList();
+    var deskItem = Arcane.DESK.asItem();
+    ctx.assertTrue(deskItem != Items.AIR && items.contains(Items.LECTERN)
+        && items.indexOf(deskItem) == items.indexOf(Items.LECTERN) + 1, "desk after lectern");
+    ctx.assertTrue(java.util.Collections.frequency(items, deskItem) == 1, "one creative entry");
+    ctx.assertTrue(ItemGroups.getSearchGroup().getDisplayStacks().stream()
+        .filter(stack -> stack.isOf(deskItem)).count() == 1, "search contains desk");
+    System.out.println("CREATIVE PASS: functional after lectern + search");
     var p = new ServerPlayerEntity(w.getServer(), w, new GameProfile(UUID.randomUUID(), "Scribe"));
     var q = new ServerPlayerEntity(w.getServer(), w, new GameProfile(UUID.randomUUID(), "Keeper"));
     BlockPos pos = ctx.getAbsolutePos(new BlockPos(1, 2, 1));
