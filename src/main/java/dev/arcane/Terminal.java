@@ -47,6 +47,15 @@ class Terminal extends Screen {
   }
 
   String message = "";
+  int occupied, firstOccupied;
+
+  String sortReceipt() {
+    if (firstOccupied < 0) return tr(message);
+    var coords = boxes.get(firstOccupied).pos().toShortString();
+    var receipt = tr(occupied == 1 ? "location" : "locations", coords, occupied);
+    return textRenderer.getWidth(receipt) <= 162 ? receipt : textRenderer.trimToWidth(coords, 162);
+  }
+
   ItemStack[] slots = new ItemStack[0];
   final List<Client.Box> boxes = new ArrayList<>();
   final List<Row> rows = new ArrayList<>();
@@ -120,7 +129,8 @@ class Terminal extends Screen {
     for (int n = 0; n < boxes.size(); n++)
       if (boxes.get(n).signed() && !boxes.get(n).excluded()) signed.add(n);
     if (signed.isEmpty()) chooser = false;
-    used = connected = 0;
+    firstOccupied = -1;
+    occupied = used = connected = 0;
     Map<Stock.Key, Row> map = new LinkedHashMap<>();
     int i = 36;
     String term = query.strip().toLowerCase(Locale.ROOT);
@@ -128,9 +138,15 @@ class Terminal extends Screen {
       var container = boxes.get(box);
       if (container.excluded() || (manual() ? box != selected : container.signed())) continue;
       connected++;
+      boolean hasItems = false;
       for (int end = i + container.size(); i < end; i++) {
         ItemStack s = slots[i];
         if (s.isEmpty()) continue;
+        if (!hasItems) {
+          hasItems = true;
+          if (firstOccupied < 0) firstOccupied = box;
+          occupied++;
+        }
         used++;
         var key = Stock.Key.of(s);
         Row row = detail ? null : map.get(key);
@@ -477,16 +493,23 @@ class Terminal extends Screen {
                 : chooser
                     ? tr("manual")
                     : System.currentTimeMillis() < until
-                        ? tr(message)
-                        : manual()
-                            ? textRenderer.trimToWidth(
-                                boxes.get(selected).pos().toShortString()
-                                    + "   "
-                                    + used
-                                    + "/"
-                                    + cap,
-                                162)
-                            : tr("capacity", connected, used, cap, cap == 0 ? 0 : 100 * used / cap),
+                        ? message.equals("sorted") ? sortReceipt() : tr(message)
+                        : !settings && used > 0 && rows.isEmpty()
+                            ? tr("filtered")
+                            : manual()
+                                ? textRenderer.trimToWidth(
+                                    boxes.get(selected).pos().toShortString()
+                                        + "   "
+                                        + used
+                                        + "/"
+                                        + cap,
+                                    162)
+                                : tr(
+                                    "capacity",
+                                    connected,
+                                    used,
+                                    cap,
+                                    cap == 0 ? 0 : 100 * used / cap),
         9,
         146,
         GOLD);

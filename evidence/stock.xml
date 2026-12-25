@@ -1,14 +1,20 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.arcane.StockTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T16:44:17" time="0.263">
-  <properties />
-  <testcase name="consolidate()" classname="dev.arcane.StockTest" time="0.014" />
-  <testcase name="virtualTake()" classname="dev.arcane.StockTest" time="0.001" />
-  <testcase name="stress()" classname="dev.arcane.StockTest" time="0.187" />
-  <testcase name="silentRejectionRestoresPriorSlots()" classname="dev.arcane.StockTest" time="0.005" />
-  <testcase name="exactTags()" classname="dev.arcane.StockTest" time="0.018" />
-  <testcase name="protect()" classname="dev.arcane.StockTest" time="0.003" />
-  <testcase name="shulkers()" classname="dev.arcane.StockTest" time="0.001" />
-  <testcase name="rollbackEvenWhenRestoreThrows()" classname="dev.arcane.StockTest" time="0.006" />
-  <testcase name="sameNameOnlyDeepTagDiffers()" classname="dev.arcane.StockTest" time="0.023" />
-  <testcase name="noSpace()" classname="dev.arcane.StockTest" time="0.001" />
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.arcane.StockTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-25T17:02:44" hostname="local" time="0.309">
+  <properties/>
+  <testcase name="nearestFirstWithOverflowAndNbt()" classname="dev.arcane.StockTest" time="0.039"/>
+  <testcase name="consolidate()" classname="dev.arcane.StockTest" time="0.001"/>
+  <testcase name="physicalReadbackRejectionRollsBackBothSides()" classname="dev.arcane.StockTest" time="0.006"/>
+  <testcase name="virtualTake()" classname="dev.arcane.StockTest" time="0.001"/>
+  <testcase name="stress()" classname="dev.arcane.StockTest" time="0.201"/>
+  <testcase name="silentRejectionRestoresPriorSlots()" classname="dev.arcane.StockTest" time="0.003"/>
+  <testcase name="exactTags()" classname="dev.arcane.StockTest" time="0.013"/>
+  <testcase name="protect()" classname="dev.arcane.StockTest" time="0.001"/>
+  <testcase name="shulkers()" classname="dev.arcane.StockTest" time="0.001"/>
+  <testcase name="rollbackEvenWhenRestoreThrows()" classname="dev.arcane.StockTest" time="0.013"/>
+  <testcase name="sameNameOnlyDeepTagDiffers()" classname="dev.arcane.StockTest" time="0.026"/>
+  <testcase name="noSpace()" classname="dev.arcane.StockTest" time="0.0"/>
+  <system-out><![CDATA[[12:02:44] [Test worker/INFO]: [STDOUT]: 5400 slots first arrange (ms) 46.9067
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
 </testsuite>
+

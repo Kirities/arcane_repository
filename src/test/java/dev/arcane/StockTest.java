@@ -44,6 +44,47 @@ class StockTest {
   }
 
   @Test
+  void nearestFirstWithOverflowAndNbt() {
+    for (boolean classify : new boolean[] {false, true}) {
+      Stock s = warehouse(3);
+      for (int j = 0; j < 53; j++) s.slots[36 + j] = iron(64);
+      var named = iron(11);
+      named.setCustomName(Text.literal("Relic"));
+      named.getOrCreateNbt().putLongArray("LoreKey", new long[] {1, 2, 3});
+      s.slots[144] = named;
+      s.slots[145] = new ItemStack(Items.APPLE, 5);
+      var totals = s.totals();
+      if (classify) s.arrange();
+      else s.merge();
+      assertEquals(totals, s.totals());
+      for (int j = 36; j < 90; j++) assertFalse(s.slots[j].isEmpty());
+      assertFalse(s.slots[90].isEmpty());
+      for (int j = 91; j < s.slots.length; j++) assertTrue(s.slots[j].isEmpty());
+      var once = s.copy();
+      if (classify) s.arrange();
+      else s.merge();
+      for (int j = 0; j < s.slots.length; j++)
+        assertTrue(ItemStack.areEqual(s.slots[j], once.slots[j]));
+    }
+  }
+
+  @Test
+  void physicalReadbackRejectionRollsBackBothSides() {
+    var source = iron(57);
+    var slots = new ArrayList<>(List.of(source, ItemStack.EMPTY));
+    assertThrows(
+        IllegalStateException.class,
+        () ->
+            Snapshot.apply(
+                List.of(
+                    new Snapshot.Write(slots, 0, source, ItemStack.EMPTY),
+                    new Snapshot.Write(slots, 1, ItemStack.EMPTY, source.copy())),
+                () -> false));
+    assertSame(source, slots.get(0));
+    assertTrue(slots.get(1).isEmpty());
+  }
+
+  @Test
   void virtualTake() {
     Stock s = warehouse(3);
     s.slots[36] = iron(32);

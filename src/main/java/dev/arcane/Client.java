@@ -69,7 +69,7 @@ public class Client implements ClientModInitializer {
       if (message.equals("scope")) t.scopeChanged = true;
       else if (!message.isEmpty()) {
         t.message = message;
-        t.until = System.currentTimeMillis() + 1900;
+        t.until = System.currentTimeMillis() + (message.equals("sorted") ? 5000 : 1900);
       }
       if (b.readBoolean()) {
         t.slots = new ItemStack[b.readInt()];

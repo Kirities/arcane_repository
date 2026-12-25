@@ -14,7 +14,11 @@ final class Stock {
     }
   }
 
-  record Group(int start, int end, boolean restricted) {}
+  record Group(int start, int end, boolean restricted, int distanceSquared) {
+    Group(int start, int end, boolean restricted) {
+      this(start, end, restricted, start);
+    }
+  }
 
   final ItemStack[] slots;
   final List<Group> groups;
@@ -210,7 +214,7 @@ final class Stock {
     return done;
   }
 
-  void merge() {
+  private void combineStacks() {
     Map<Key, List<Integer>> byKey = new LinkedHashMap<>();
     for (int i = 36; i < slots.length; i++)
       if (slots[i].isStackable() && !slots[i].isEmpty())
@@ -227,23 +231,37 @@ final class Stock {
           else break;
         }
       }
-      int first = indexes.get(0);
-      for (var g : groups)
-        if (first >= g.start && first < g.end) {
-          int free = g.start;
-          for (int src : indexes)
-            if (src >= g.end && !slots[src].isEmpty()) {
-              while (free < g.end && !slots[free].isEmpty()) free++;
-              if (free == g.end) break;
-              move(src, free++, 64);
-            }
-          break;
-        }
     }
   }
 
+  void merge() {
+    combineStacks();
+    // Preserve slots within each box. Only move whole remaining stacks towards the desk.
+    var normal = new ArrayDeque<Integer>();
+    var restricted = new ArrayDeque<Integer>();
+    for (Group group : groups) {
+      for (int src = group.start; src < group.end; src++) {
+        var stack = slots[src];
+        if (stack.isEmpty()) continue;
+        var queue =
+            stack.getItem().canBeNested()
+                    && !restricted.isEmpty()
+                    && (normal.isEmpty() || restricted.peekFirst() < normal.peekFirst())
+                ? restricted
+                : normal;
+        if (!queue.isEmpty()) move(src, queue.removeFirst(), stack.getCount());
+      }
+      var free = group.restricted ? restricted : normal;
+      for (int slot = group.start; slot < group.end; slot++)
+        if (slots[slot].isEmpty()) free.addLast(slot);
+    }
+    // A free slot earlier in a box can precede a full stack of the same item.
+    // Normalize once so repeating the command does not reshuffle that box.
+    combineStacks();
+  }
+
   void arrange() {
-    merge();
+    combineStacks();
     List<ItemStack> items = new ArrayList<>();
     for (int i = 36; i < slots.length; i++) if (!slots[i].isEmpty()) items.add(slots[i]);
     items.sort(
@@ -260,6 +278,8 @@ final class Stock {
       int cat = category(s), choice = -1, score = 0;
       for (int j = 0; j < next.length; j++) {
         Group g = groups.get(j);
+        // At equal distance prefer matching categories, then a new box.
+        if (choice >= 0 && g.distanceSquared > groups.get(choice).distanceSquared) break;
         if (next[j] >= g.end || g.restricted && !s.getItem().canBeNested()) continue;
         int rank = kind[j] == cat ? 3 : kind[j] == 0 ? 2 : 1;
         if (rank > score) {

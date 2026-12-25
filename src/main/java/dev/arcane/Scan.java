@@ -24,6 +24,13 @@ final class Scan {
       return first.getPos();
     }
 
+    int distanceSquared(BlockPos center) {
+      int firstDistance = (int) center.getSquaredDistance(pos());
+      return second == null
+          ? firstDistance
+          : Math.min(firstDistance, (int) center.getSquaredDistance(second.getPos()));
+    }
+
     int size() {
       return second == null ? 27 : 54;
     }
@@ -139,8 +146,10 @@ final class Scan {
       String label = first.label;
       if ((label == null || label.isEmpty()) && other.label != null) label = other.label;
       boxes.add(new Box(b, partner, excluded, label));
-      if (boxes.size() >= r.maxContainers) break;
     }
-    return boxes;
+    // Rank whole boxes before imposing the cap. Keep vanilla half/slot order inside double chests.
+    boxes.sort(
+        Comparator.comparingInt((Box box) -> box.distanceSquared(c)).thenComparing(Box::pos));
+    return List.copyOf(boxes.subList(0, Math.min(boxes.size(), r.maxContainers)));
   }
 }

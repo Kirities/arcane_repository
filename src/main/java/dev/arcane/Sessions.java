@@ -199,7 +199,36 @@ final class Sessions {
       }
     }
     if (moved == 0) return op == BULK ? "none" : "full";
-    if (!valid() || !before.commit(p, desk, plan)) return "unsafe";
+    if (!valid()) return "unsafe";
+    java.nio.file.Path record = null;
+    if (op == SORT) {
+      if (!plan.valid() || !before.stock.valid() || !before.stock.totals().equals(plan.totals()))
+        return "unsafe";
+      try {
+        record = SortRecord.save(p, desk, before, plan);
+      } catch (java.io.IOException | RuntimeException ex) {
+        LOG.error("Sort cancelled before any writes at {}", desk.getPos(), ex);
+        return "recordFailed";
+      }
+    }
+    if (!before.commit(p, desk, plan)) return "unsafe";
+    if (op == SORT) {
+      // Neighbour notifications may have side effects. Never replay into the world here.
+      if (!before.physicalMatches(p, plan)) {
+        LOG.error(
+            "Inventory changed during notifications at {}. Preserve {} and the world before"
+                + " investigating.",
+            desk.getPos(),
+            record);
+        p.sendMessage(Text.translatable("ar.inspect", record.toString()), false);
+        return "verifyFailed";
+      }
+      LOG.info(
+          "Sort verified at {} in {}. Slot changes: {}",
+          desk.getPos(),
+          p.getServerWorld().getRegistryKey().getValue(),
+          record);
+    }
     if (op == SORT && Arcane.rules.sound)
       p.playSound(
           SoundEvents.ITEM_BOOK_PAGE_TURN, net.minecraft.sound.SoundCategory.PLAYERS, .6f, 1f);

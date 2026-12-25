@@ -35,7 +35,10 @@ final class Snapshot {
         if (box.second() != null) parts.add(box.second());
         groups.add(
             new Stock.Group(
-                start, start + box.size(), box.first() instanceof ShulkerBoxBlockEntity));
+                start,
+                start + box.size(),
+                box.first() instanceof ShulkerBoxBlockEntity,
+                box.distanceSquared(desk.getPos())));
       }
     var a = new ItemStack[36 + 27 * parts.size()];
     for (int i = 0; i < a.length; i++) a[i] = list(player, i).get(local(i)).copy();
@@ -113,7 +116,7 @@ final class Snapshot {
     // Last check after all inventory callbacks. Never yield or notify during the writes.
     if (!matches(new Snapshot(p, desk, selected)) || !live(p, desk)) return false;
     consumed = true;
-    apply(journal);
+    apply(journal, () -> physicalMatches(p, after));
     // A neighbour callback can throw or destroy a block. All affected chunks must
     // already be scheduled for saving. Never undo a transfer after these callbacks start.
     for (var chunk : chunks) chunk.setNeedsSaving(true);
@@ -130,9 +133,26 @@ final class Snapshot {
     return true;
   }
 
+  // Reacquire inventories instead of trusting writes to a potentially detached list.
+  boolean physicalMatches(ServerPlayerEntity p, Stock expected) {
+    for (var b : parts)
+      if (b.isRemoved()
+          || b.getWorld() != p.getWorld()
+          || b.lootTableId != null
+          || !p.getWorld().isChunkLoaded(b.getPos())
+          || p.getWorld().getBlockEntity(b.getPos()) != b) return false;
+    for (int i = 0; i < expected.slots.length; i++)
+      if (!ItemStack.areEqual(list(p, i).get(local(i)), expected.slots[i])) return false;
+    return true;
+  }
+
   record Write(List<ItemStack> list, int slot, ItemStack old, ItemStack next) {}
 
   static void apply(List<Write> journal) {
+    apply(journal, () -> true);
+  }
+
+  static void apply(List<Write> journal, java.util.function.BooleanSupplier readback) {
     int attempted = 0;
     try {
       for (var w : journal) {
@@ -142,6 +162,8 @@ final class Snapshot {
       for (var w : journal)
         if (!ItemStack.areEqual(w.list.get(w.slot), w.next))
           throw new IllegalStateException("Inventory rejected a write");
+      if (!readback.getAsBoolean())
+        throw new IllegalStateException("Physical inventory did not match transaction");
     } catch (RuntimeException failure) {
       for (int j = attempted - 1; j >= 0; j--) {
         var w = journal.get(j);

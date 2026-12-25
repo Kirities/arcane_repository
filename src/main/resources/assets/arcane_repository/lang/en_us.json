@@ -2,7 +2,7 @@
   "ar.title": "Arcane Repository",
   "ar.noBoxes": "No main storage connected",
   "ar.inOrder": "Already organized",
-  "ar.noMerge": "No merges. Try Group mode.",
+  "ar.noMerge": "Already merged nearby.",
   "ar.syncing": "Waiting for server...",
   "ar.timeout": "Reopen and check versions",
   "ar.bind": "Organize repository",
@@ -34,7 +34,7 @@
   "ar.h3": "Cycle display order",
   "ar.h4": "Reverse order",
   "ar.h5": "Change this desk’s sorting mode",
-  "ar.h6": "Sort main storage only",
+  "ar.h6": "Sort nearest first, skipping signed boxes",
   "ar.h7": "Stow matching items in main only",
   "ar.h8": "Clear search and category",
   "ar.error": "Repository closed. Check the log.",
@@ -65,5 +65,11 @@
   "ar.main": "Main",
   "ar.unnamed": "Blank sign",
   "ar.signChanged": "Signed box changed. Reopen the desk.",
-  "ar.tabHint": "Switch between main and signed boxes"
+  "ar.tabHint": "Switch between main and signed boxes",
+  "ar.location": "Sorted to %s",
+  "ar.locations": "%2$s boxes · first %1$s",
+  "ar.filtered": "Items hidden. Click Reset.",
+  "ar.recordFailed": "Log failed. Sort cancelled.",
+  "ar.verifyFailed": "Storage changed. Stop now.",
+  "ar.inspect": "[Repository] Inventory changed after sorting. Stop transfers and keep a copy of the world and record %s."
 }

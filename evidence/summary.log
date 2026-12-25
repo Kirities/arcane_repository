@@ -1,86 +1,26 @@
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 1 tick 26
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 2 tick 28
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 30 tick 30
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 31 tick 34
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 32 tick 36
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 33 tick 38
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 34 tick 40
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 35 tick 42
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 36 tick 44
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 37 tick 46
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: SIGNED TCP PASS: both halves isolated, sort/bulk blocked, manual take/put, stale requests
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 20 tick 50
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 21 tick 54
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 22 tick 58
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 3 tick 60
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 4 tick 62
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 5 tick 64
-net112 [11:40:42] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 6 tick 66
-net112 [11:40:43] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 7 tick 222
-net112 [11:40:43] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 8 tick 224
-net112 [11:40:44] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 9 tick 226
-net112 [11:40:44] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 10 tick 230
-net112 [11:40:44] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 11 tick 232
-net112 [11:40:44] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 23 tick 242
-net112 [11:40:44] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 8 tick 250
-net112 [11:40:44] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 9 tick 252
-net112 [11:40:44] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 10 tick 256
-net112 [11:40:44] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 11 tick 258
-net112 [11:40:44] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 12 tick 260
-net112 [11:40:44] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 13 tick 262
-net112 [11:40:44] [Server thread/INFO] (Minecraft) [STDOUT]: TCP stage 14 tick 264
-net112 [11:40:44] [Server thread/INFO] (Minecraft) [STDOUT]: TCP FOUR CLIENTS OK checks=60 reconnects=2 rounds=40 keys=11 items=1574
-net112 [11:40:44] [Server thread/INFO] (Minecraft) All 1 required tests passed :)
-net112 BUILD SUCCESSFUL in 32s
-world112 [11:43:29] [Server thread/INFO] (Minecraft) [STDOUT]: CREATIVE PASS: functional after lectern + search
-world112 [11:43:29] [Server thread/INFO] (Minecraft) [STDOUT]: RECIPE PASS: 2x2, 3x3, both orders, reject extra
-world112 [11:43:29] [Server thread/INFO] (Minecraft) [STDOUT]: SIGN WORLD PASS variants=44
-world112 [11:43:30] [Server thread/INFO] (Minecraft) [STDOUT]: 100 DOUBLE CHESTS: mean refresh ms 1.36154 arrange+commit ms 36.4442
-world112 [11:43:30] [Server thread/INFO] (Minecraft) All 1 required tests passed :)
-world112 BUILD SUCCESSFUL in 27s
-uilog112 [11:42:03] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 1
-uilog112 [11:42:11] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 2
-uilog112 [11:42:11] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 3
-uilog112 [11:42:11] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 4
-uilog112 [11:42:12] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 5
-uilog112 [11:42:12] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 6
-uilog112 [11:42:12] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 7
-uilog112 [11:42:12] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 8
-uilog112 [11:42:13] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 9
-uilog112 [11:42:13] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 10
-uilog112 [11:42:13] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 11
-uilog112 [11:42:13] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 12
-uilog112 [11:42:26] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI PASS: physical merge, R, signed select, manual take and put, main return, classification, close
-uilog112 [11:42:26] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 99
-uilog112 BUILD SUCCESSFUL in 52s
-ipn112log 	- inventoryprofilesnext 1.10.20
-ipn112log 	- libipn 4.0.2
-ipn112log [11:43:55] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 1
-ipn112log [11:44:01] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 2
-ipn112log [11:44:02] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 3
-ipn112log [11:44:02] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 4
-ipn112log [11:44:03] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 5
-ipn112log [11:44:03] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 6
-ipn112log [11:44:03] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 7
-ipn112log [11:44:03] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 8
-ipn112log [11:44:03] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 9
-ipn112log [11:44:04] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 10
-ipn112log [11:44:04] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 11
-ipn112log [11:44:04] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 12
-ipn112log [11:44:04] [Server thread/INFO] (Minecraft) [STDOUT]: CRAFT LIVE PASS: consumed book and chest, received one desk
-ipn112log [11:44:04] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI PASS: physical merge, R, signed select, manual take and put, main return, classification, close
-ipn112log [11:44:04] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI stage 99
-ipn112log BUILD SUCCESSFUL in 34s
-build112 > Task :remapJar
-build112 StockTest > consolidate() PASSED
-build112 StockTest > virtualTake() PASSED
-build112 StockTest > stress() STANDARD_OUT
-build112 StockTest > stress() PASSED
-build112 StockTest > silentRejectionRestoresPriorSlots() PASSED
-build112 StockTest > exactTags() PASSED
-build112 StockTest > protect() PASSED
-build112 StockTest > shulkers() PASSED
-build112 StockTest > rollbackEvenWhenRestoreThrows() PASSED
-build112 StockTest > sameNameOnlyDeepTagDiffers() PASSED
-build112 StockTest > noSpace() PASSED
-build112 BUILD SUCCESSFUL in 11s
+[12:02:00] [Server thread/INFO] (Minecraft) [STDOUT]: SIGNED TCP PASS: both halves isolated, sort/bulk blocked, manual take/put, stale requests
+[12:02:00] [Server thread/INFO] (Minecraft) [STDOUT]: JOURNAL REJECTION PASS: no physical writes
+[12:02:01] [Server thread/INFO] (Minecraft) [STDOUT]: TCP FOUR CLIENTS OK checks=61 reconnects=2 rounds=40 keys=11 items=1574
+BUILD SUCCESSFUL in 45s
+[12:02:24] [Server thread/INFO] (Minecraft) [STDOUT]: RECIPE PASS: 2x2, 3x3, both orders, reject extra
+[12:02:24] [Server thread/INFO] (Minecraft) [STDOUT]: SIGN WORLD PASS variants=44
+[12:02:24] [Server thread/INFO] (Minecraft) [STDOUT]: INCIDENT desk=BlockPos{x=1, y=-34, z=1} near=BlockPos{x=2, y=-34, z=1} far=BlockPos{x=-9, y=-41, z=2} signed=BlockPos{x=0, y=-34, z=1} chest=59 buried=0 locked=13
+[12:02:24] [Server thread/INFO] (Minecraft) [STDOUT]: NEAREST PASS both modes, sign isolation, double half, cap
+[12:02:24] [Server thread/INFO] (Minecraft) [STDOUT]: 100 DOUBLE CHESTS: mean refresh ms 1.460385 arrange+commit ms 38.7921
+BUILD SUCCESSFUL in 22s
+[11:59:26] [Server thread/INFO] (Minecraft) [STDOUT]: CRAFT LIVE PASS: consumed book and chest, received one desk
+[11:59:26] [Render thread/INFO] (Minecraft) [STDOUT]: LIVE UI PASS: physical merge, R, signed select, manual take and put, main return, classification, close
+BUILD SUCCESSFUL in 42s
+StockTest > nearestFirstWithOverflowAndNbt() PASSED
+StockTest > consolidate() PASSED
+StockTest > physicalReadbackRejectionRollsBackBothSides() PASSED
+StockTest > virtualTake() PASSED
+StockTest > stress() PASSED
+StockTest > silentRejectionRestoresPriorSlots() PASSED
+StockTest > exactTags() PASSED
+StockTest > protect() PASSED
+StockTest > shulkers() PASSED
+StockTest > rollbackEvenWhenRestoreThrows() PASSED
+StockTest > sameNameOnlyDeepTagDiffers() PASSED
+StockTest > noSpace() PASSED
+BUILD SUCCESSFUL in 18s

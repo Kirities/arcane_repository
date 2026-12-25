@@ -137,7 +137,9 @@ public final class UiTest implements ClientModInitializer {
                 && t.used == 1
                 && t.rows.size() == 1
                 && t.rows.get(0).count == 64
-                && t.message.equals("sorted"),
+                && t.message.equals("sorted")
+                && t.occupied == 1
+                && t.sortReceipt().contains(desk.west().toShortString()),
             "sort confirmation " + t.message);
         if (ticks - start < 12) return;
         t.keyPressed(GLFW.GLFW_KEY_R, 19, 0);

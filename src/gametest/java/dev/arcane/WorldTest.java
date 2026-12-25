@@ -205,6 +205,88 @@ public class WorldTest implements FabricGameTest {
     w.removeBlock(a, false);
     ctx.assertTrue(!remove.matches(new Snapshot(q, other)), "invalidation");
     ctx.assertTrue(loot.lootTableId != null, "loot still untouched");
+    // A different level in the same test world, kept intact for an offline region audit.
+    var anchor = pos.up(24);
+    var near = anchor.east();
+    var far = anchor.add(-10, -7, 1);
+    var seal = anchor.west();
+    w.setBlockState(anchor, Arcane.DESK.getDefaultState(), 2);
+    var auditDesk = (Arcane.State) w.getBlockEntity(anchor);
+    auditDesk.smart = true;
+    auditDesk.markDirty();
+    w.setBlockState(near, chest, 2);
+    w.setBlockState(far, Blocks.BARREL.getDefaultState(), 2);
+    w.setBlockState(seal, chest, 2);
+    w.setBlockState(seal.up(), Blocks.BIRCH_SIGN.getDefaultState(), 2);
+    var visibleChest = (ChestBlockEntity) w.getBlockEntity(near);
+    var buried = (BarrelBlockEntity) w.getBlockEntity(far);
+    var lockedChest = (ChestBlockEntity) w.getBlockEntity(seal);
+    ItemStack relic = new ItemStack(Items.DIAMOND, 42);
+    relic.setCustomName(net.minecraft.text.Text.literal("遗物 A"));
+    relic.getOrCreateNbt().putInt("CustomModelData", 1935);
+    relic.getOrCreateNbt().putLongArray("Quest", new long[] {10, 7, -99});
+    lockedChest.setStack(0, relic.copyWithCount(13));
+    visibleChest.setStack(9, relic.copy());
+    visibleChest.setStack(10, relic.copyWithCount(17));
+    var before = new Snapshot(p, auditDesk);
+    var sorting = before.stock.copy();
+    sorting.arrange();
+    ctx.assertTrue(before.commit(p, auditDesk, sorting), "incident commit");
+    var back = new Snapshot(p, auditDesk);
+    ctx.assertTrue(before.stock.totals().equals(back.stock.totals()), "incident readback");
+    ctx.assertTrue(
+        ItemStack.areEqual(lockedChest.getStack(0), relic.copyWithCount(13)), "sign preserved");
+    System.out.println(
+        "INCIDENT desk="
+            + anchor
+            + " near="
+            + near
+            + " far="
+            + far
+            + " signed="
+            + seal
+            + " chest="
+            + visibleChest.getStack(0).getCount()
+            + " buried="
+            + buried.getStack(0).getCount()
+            + " locked="
+            + lockedChest.getStack(0).getCount());
+    ctx.assertTrue(
+        buried.isEmpty() && ItemStack.areEqual(visibleChest.getStack(0), relic.copyWithCount(59)),
+        "prefer nearby chest");
+    for (boolean classify : new boolean[] {false, true}) {
+      buried.setStack(8, visibleChest.removeStack(0));
+      var moving = new Snapshot(p, auditDesk);
+      var sorted = moving.stock.copy();
+      if (classify) sorted.arrange();
+      else sorted.merge();
+      ctx.assertTrue(moving.commit(p, auditDesk, sorted), "bring back buried stack");
+      ctx.assertTrue(
+          buried.isEmpty() && ItemStack.areEqual(visibleChest.getStack(0), relic.copyWithCount(59)),
+          "nearest destination");
+      ctx.assertTrue(
+          ItemStack.areEqual(lockedChest.getStack(0), relic.copyWithCount(13)), "sign untouched");
+    }
+    // The right half is farther than an intervening barrel, but the left half is closer.
+    var l = anchor.east(3);
+    var r = l.east();
+    var between = anchor.add(3, 0, 1);
+    w.setBlockState(l, chest.with(ChestBlock.CHEST_TYPE, ChestType.LEFT), 2);
+    w.setBlockState(r, chest.with(ChestBlock.CHEST_TYPE, ChestType.RIGHT), 2);
+    w.setBlockState(between, Blocks.BARREL.getDefaultState(), 2);
+    int limit = Arcane.rules.maxContainers;
+    Arcane.rules.maxContainers = 3;
+    try {
+      var ranked = Scan.find(p, auditDesk);
+      ctx.assertTrue(
+          ranked.size() == 3
+              && ranked.get(2).pos().equals(r)
+              && ranked.get(2).distanceSquared(anchor) == 9,
+          "rank double by nearer half before cap");
+    } finally {
+      Arcane.rules.maxContainers = limit;
+    }
+    System.out.println("NEAREST PASS both modes, sign isolation, double half, cap");
     // Exercise all 5,400 real slots, without involving a player's save.
     w.removeBlock(b, false);
     desk.excluded.clear();

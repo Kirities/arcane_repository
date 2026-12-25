@@ -191,6 +191,9 @@ public class NetworkTest implements FabricGameTest {
 
   ItemStack[] protectedSlots;
   int round, checks, reconnects;
+  java.nio.file.Path probe;
+  Snapshot preSort;
+  long retryTick;
   long oldToken;
   int oldRev;
   Snapshot orphan;
@@ -360,7 +363,7 @@ public class NetworkTest implements FabricGameTest {
           verify();
           ctx.assertTrue(
               bots[0].status.equals("changed") && bots[0].visible.length == 63, "sign during sort");
-          bots[0].act(Sessions.SELECT, 0);
+          bots[0].act(Sessions.SELECT, 1);
           stage(31);
         }
       }
@@ -392,7 +395,7 @@ public class NetworkTest implements FabricGameTest {
           var b = bots[0];
           for (int i = 36; i < 90; i++)
             ctx.assertTrue(
-                ItemStack.areEqual(b.visible[i], protectedSlots[i]), "protected slot " + i);
+                ItemStack.areEqual(b.visible[i], protectedSlots[i + 27]), "protected slot " + i);
           b.send(b.token, b.revision, ++b.seq, Sessions.TAKE, 38, 1);
           stage(34);
         }
@@ -479,7 +482,7 @@ public class NetworkTest implements FabricGameTest {
           ctx.assertTrue(
               "changed".equals(bots[0].status), "stale reference after physical withdrawal");
           verify();
-          for (var b : bots) b.act(Sessions.TAKE, 90);
+          for (var b : bots) b.act(Sessions.TAKE, 36);
           stage(3);
         }
       }
@@ -504,6 +507,36 @@ public class NetworkTest implements FabricGameTest {
           ctx.assertTrue(
               Arrays.stream(bots).filter(b -> b.status.equals("ok")).count() == 1,
               "single deposit");
+          var root = w.getServer().getSavePath(net.minecraft.util.WorldSavePath.ROOT);
+          try {
+            probe = java.nio.file.Files.createFile(root.resolve("arcane_repository"));
+          } catch (java.io.IOException ex) {
+            throw new java.io.UncheckedIOException(ex);
+          }
+          preSort = new Snapshot(player(0), Sessions.active.get(player(0)).desk);
+          bots[0].act(Sessions.SORT, 0);
+          stage(38);
+        }
+      }
+      case 38 -> {
+        if (synced()) {
+          ctx.assertTrue("recordFailed".equals(bots[0].status), "reject sort without journal");
+          ctx.assertTrue(
+              preSort.matches(new Snapshot(player(0), Sessions.active.get(player(0)).desk)),
+              "failed record leaves every slot unchanged");
+          verify();
+          try {
+            java.nio.file.Files.move(probe, probe.resolveSibling("test-record-blocker"));
+          } catch (java.io.IOException ex) {
+            throw new java.io.UncheckedIOException(ex);
+          }
+          retryTick = ctx.getTick() + 7;
+          stage(39);
+        }
+      }
+      case 39 -> {
+        if (ctx.getTick() >= retryTick) {
+          System.out.println("JOURNAL REJECTION PASS: no physical writes");
           for (var b : bots) b.act(Sessions.SORT, 0);
           stage(5);
         }

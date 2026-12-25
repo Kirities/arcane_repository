@@ -1,1 +1,1 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?><testsuite><testsuite time="10.863" timestamp="2026-12-25T16:40:33.557958700Z"><testcase classname="fabric-gametest-api-v1:empty" name="networktest.loopback" time="4.23"/></testsuite></testsuite>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><testsuite><testsuite time="7.547" timestamp="2026-12-25T17:01:54.323531500Z"><testcase classname="fabric-gametest-api-v1:empty" name="networktest.loopback" time="3.032"/></testsuite></testsuite>

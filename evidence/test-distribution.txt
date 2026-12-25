@@ -1,0 +1,40 @@
+奥术典藏 · 只读查找   Minecraft Java 1.20.1
+中心 1, -34, 1   X / Z 各 ±16   Y ±8
+双箱分两半列出，含可被界面排除的容器、附近掉落物和带 Items 的实体。# 为物品 tag 的摘要。
+不计玩家背包、末影箱和范围外的物品。潜影盒物品只计外层，内容参与摘要。差额不代表已删除。
+
+【前后数量差异，按 ID 和 NBT 分开】
+已读取的范围内未见数量差异。
+
+【当前副本，由近到远】
+已读区块 9，无区块数据 0。可计入的物品 72 件。
+
+(1, -34, 1) arcane_repository:desk 分类  —
+
+(0, -34, 1) minecraft:chest 
+   13 × minecraft:diamond#7fae5e7767f0 {"text":"遗物 A"}
+
+(2, -34, 1) minecraft:chest 
+   59 × minecraft:diamond#7fae5e7767f0 {"text":"遗物 A"}
+
+(4, -34, 1) minecraft:chest   —
+
+(4, -34, 2) minecraft:barrel   —
+
+(5, -34, 1) minecraft:chest   —
+
+(-9, -41, 2) minecraft:barrel   —
+
+
+【整理前副本】
+已读区块 9，无区块数据 0。可计入的物品 72 件。
+
+(1, -34, 1) arcane_repository:desk 分类  —
+
+(0, -34, 1) minecraft:chest 
+   13 × minecraft:diamond#7fae5e7767f0 {"text":"遗物 A"}
+
+(2, -34, 1) minecraft:chest   —
+
+(-9, -41, 2) minecraft:barrel 
+   59 × minecraft:diamond#7fae5e7767f0 {"text":"遗物 A"}
