@@ -1,0 +1,22 @@
+{
+  "parent": "arcane_repository:block/desk",
+  "display": {
+    "gui": {
+      "rotation": [
+        28,
+        222,
+        0
+      ],
+      "translation": [
+        0,
+        -1,
+        0
+      ],
+      "scale": [
+        0.63,
+        0.63,
+        0.63
+      ]
+    }
+  }
+}

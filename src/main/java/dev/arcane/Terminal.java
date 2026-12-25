@@ -1,0 +1,413 @@
+package dev.arcane;
+
+import java.io.*;
+import java.util.*;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.resource.language.I18n;
+import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
+import net.minecraft.util.*;
+import org.lwjgl.glfw.GLFW;
+
+class Terminal extends Screen {
+  static final Identifier PANEL = new Identifier("arcane_repository", "textures/gui/folio.png");
+  static final int GOLD = 0xffefcc86, INK = 0xff201922, TEAL = 0xff92ddcc;
+  final long token;
+  int rev, seq, ack, cat, order, offset, x, y, inv, hover = -1, used, connected;
+  long until;
+  boolean settings, smart, allow, held, loading = true, detail, desc;
+  String message = "";
+  ItemStack[] slots = new ItemStack[0];
+  final List<Client.Box> boxes = new ArrayList<>();
+  final List<Row> rows = new ArrayList<>();
+  final Map<String, String> lexicon = new HashMap<>();
+  TextFieldWidget search;
+  String query = "";
+
+  static class Row {
+    final int slot, type;
+    final ItemStack item;
+    final Map<Integer, Integer> counts = new LinkedHashMap<>();
+    int count;
+
+    Row(int i, ItemStack s) {
+      slot = i;
+      item = s;
+      type = Stock.category(s);
+    }
+  }
+
+  Terminal(long token, boolean settings) {
+    super(Text.translatable("ar.title"));
+    this.token = token;
+    this.settings = settings;
+    detail = Client.prefs.details;
+    desc = Client.prefs.descending;
+    order = Math.floorMod(Client.prefs.sort, 4);
+  }
+
+  static String tr(String k, Object... args) {
+    return I18n.translate("ar." + k, args);
+  }
+
+  protected void init() {
+    x = (width - 240) / 2;
+    y = (height - 238) / 2;
+    inv = y + 158;
+    search =
+        new TextFieldWidget(textRenderer, x + 9, y + 18, 160, 14, Text.translatable("ar.search"));
+    search.setMaxLength(80);
+    search.setText(query);
+    search.setChangedListener(
+        s -> {
+          query = s;
+          offset = 0;
+          rebuild();
+        });
+    addSelectableChild(search);
+    if (lexicon.isEmpty())
+      for (String lang : List.of("en_us", "zh_cn"))
+        for (String ns : client.getResourceManager().getAllNamespaces()) {
+          var resource =
+              client.getResourceManager().getResource(new Identifier(ns, "lang/" + lang + ".json"));
+          if (resource.isPresent())
+            try (InputStream in = resource.get().getInputStream()) {
+              Language.load(
+                  in,
+                  (k, v) -> {
+                    if (k.startsWith("item.") || k.startsWith("block."))
+                      lexicon.merge(k, v, (a, b) -> a + " " + b);
+                  });
+            } catch (Exception ignored) {
+            }
+        }
+  }
+
+  void rebuild() {
+    rows.clear();
+    used = connected = 0;
+    Map<Stock.Key, Row> map = new LinkedHashMap<>();
+    int i = 36;
+    String term = query.strip().toLowerCase(Locale.ROOT);
+    for (int box = 0; box < boxes.size(); box++) {
+      var container = boxes.get(box);
+      if (container.excluded()) continue;
+      connected++;
+      for (int end = i + container.size(); i < end; i++) {
+        ItemStack s = slots[i];
+        if (s.isEmpty()) continue;
+        used++;
+        var key = Stock.Key.of(s);
+        Row row = detail ? null : map.get(key);
+        if (row == null) {
+          row = new Row(i, s);
+          if (!detail) map.put(key, row);
+          if (cat != 0 && cat != row.type) continue;
+          String id = Stock.id(s);
+          if (!term.isEmpty()
+              && !(term.startsWith("@")
+                  ? id.split(":")[0].contains(term.substring(1))
+                  : (s.getName().getString()
+                          + " "
+                          + id
+                          + " "
+                          + lexicon.getOrDefault(s.getTranslationKey(), ""))
+                      .toLowerCase(Locale.ROOT)
+                      .contains(term))) continue;
+          rows.add(row);
+        }
+        row.count += s.getCount();
+        row.counts.merge(box, s.getCount(), Integer::sum);
+      }
+    }
+    Comparator<Row> cmp =
+        switch (order) {
+          case 1 -> Comparator.comparingInt(r -> r.count);
+          case 2 -> Comparator.comparingInt(r -> r.type);
+          case 3 -> Comparator.comparing(r -> Stock.id(r.item));
+          default -> Comparator.comparing(r -> r.item.getName().getString());
+        };
+    rows.sort(desc ? cmp.reversed() : cmp);
+    offset = Math.min(offset, max());
+  }
+
+  int max() {
+    return Math.max(0, settings ? boxes.size() - 6 : (rows.size() + 8) / 9 - 6);
+  }
+
+  void request(int op, int index, int arg) {
+    if (op != 0 && (loading || seq != ack)) return;
+    var b = PacketByteBufs.create();
+    b.writeLong(token);
+    b.writeInt(rev);
+    b.writeInt(++seq);
+    b.writeByte(op);
+    b.writeInt(index);
+    b.writeInt(arg);
+    ClientPlayNetworking.send(Arcane.ID, b);
+  }
+
+  public void removed() {
+    if (client.getNetworkHandler() != null) request(0, 0, 0);
+  }
+
+  public boolean shouldPause() {
+    return false;
+  }
+
+  public void tick() {
+    search.tick();
+  }
+
+  public boolean keyPressed(int key, int scan, int mods) {
+    if (search.isFocused()) {
+      if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER) setFocused(null);
+      else search.keyPressed(key, scan, mods);
+      return true;
+    }
+    if (Client.organize.matchesKey(key, scan)) {
+      if (!held && !settings) request(Sessions.SORT, 0, 0);
+      held = true;
+      return true;
+    }
+    if (client.options.inventoryKey.matchesKey(key, scan)) {
+      close();
+      return true;
+    }
+    if (!settings && hover >= 0 && hover < rows.size())
+      for (int i = 0; i < 9; i++)
+        if (client.options.hotbarKeys[i].matchesKey(key, scan)) {
+          request(Sessions.TAKE, rows.get(hover).slot, ((i + 1) << 2) | (detail ? 1 : 0));
+          return true;
+        }
+    return super.keyPressed(key, scan, mods);
+  }
+
+  public boolean keyReleased(int k, int scan, int mods) {
+    if (Client.organize.matchesKey(k, scan)) held = false;
+    return super.keyReleased(k, scan, mods);
+  }
+
+  public boolean mouseScrolled(double mx, double my, double delta) {
+    offset = Math.max(0, Math.min(max(), offset + (delta < 0 ? 1 : -1)));
+    return true;
+  }
+
+  int cell(double a, double b) {
+    if (a < 9 || a >= 171) return -1;
+    if (b >= 35 && b < 143) return (int) ((b - 35) / 18) * 9 + (int) ((a - 9) / 18) + offset * 9;
+    return -1;
+  }
+
+  int bag(double a, double b) {
+    if (a < 9 || a >= 171) return -1;
+    int col = (int) ((a - 9) / 18);
+    return b >= 158 && b < 212
+        ? 9 + 9 * (int) ((b - 158) / 18) + col
+        : b >= 215 && b < 233 ? col : -1;
+  }
+
+  public boolean mouseClicked(double mx, double my, int button) {
+    double a = mx - x, b = my - y;
+    if (!settings && search.isMouseOver(mx, my)) {
+      setFocused(search);
+      search.mouseClicked(mx, my, button);
+      if (button == 1) search.setText("");
+      return true;
+    }
+    setFocused(null);
+    if (Client.organize.matchesMouse(button)) {
+      if (!settings) request(Sessions.SORT, 0, 0);
+      return true;
+    }
+    if (button > 1) return false;
+    if (a >= 182 && a < 232 && b >= 9 && b < 225) {
+      int n = (int) ((b - 9) / 24);
+      switch (n) {
+        case 0 -> {
+          settings = !settings;
+          offset = 0;
+        }
+        case 1 -> {
+          detail = !detail;
+          offset = 0;
+          rebuild();
+        }
+        case 2 -> {
+          cat = Math.floorMod(cat + (button == 0 ? 1 : -1), 11);
+          offset = 0;
+          rebuild();
+        }
+        case 3 -> {
+          order = (order + 1) % 4;
+          rebuild();
+        }
+        case 4 -> {
+          desc = !desc;
+          rebuild();
+        }
+        case 5 -> {
+          if (allow) request(Sessions.MODE, 0, 0);
+        }
+        case 6 -> request(Sessions.SORT, 0, 0);
+        case 7 -> request(Sessions.BULK, 0, 0);
+        case 8 -> {
+          cat = 0;
+          offset = 0;
+          search.setText("");
+          rebuild();
+        }
+      }
+    } else if (a >= 172 && a <= 180 && b >= 35 && b < 143)
+      offset = (int) Math.round(max() * (b - 35) / 108);
+    else {
+      int k = cell(a, b), j = bag(a, b);
+      if (settings && k >= 0 && k / 9 < boxes.size()) request(Sessions.EXCLUDE, k / 9, 0);
+      else if (!settings && k >= 0 && k < rows.size())
+        request(Sessions.TAKE, rows.get(k).slot, (detail ? 1 : 0) + (button == 1 ? 2 : 0));
+      else if (!settings && j >= 0) request(Sessions.PUT, j, button);
+    }
+    return true;
+  }
+
+  void label(DrawContext d, String str, int a, int b, int color) {
+    d.drawText(textRenderer, str, x + a, y + b, color, false);
+  }
+
+  void slot(DrawContext d, int a, int b, ItemStack s, int count, boolean over) {
+    a += x;
+    b += y;
+    d.fill(a, b, a + 18, b + 18, 0xff966e49);
+    d.fill(a, b, a + 17, b + 17, 0xff171419);
+    d.fill(a + 1, b + 1, a + 17, b + 17, over ? 0xff877558 : 0xff433537);
+    if (s.isEmpty()) return;
+    d.drawItem(s, a + 1, b + 1);
+    String number = count > 9999 ? (count / 1000) + "k" : String.valueOf(count);
+    if (count < 100) d.drawItemInSlot(textRenderer, s, a + 1, b + 1, count > 1 ? number : null);
+    else {
+      d.getMatrices().push();
+      d.getMatrices().translate(a + 17, b + 11, 220);
+      float scale = Math.min(.8f, 16f / textRenderer.getWidth(number));
+      d.getMatrices().scale(scale, scale, 1);
+      d.drawTextWithShadow(textRenderer, number, -textRenderer.getWidth(number), 0, 0xffffff);
+      d.getMatrices().pop();
+    }
+  }
+
+  public void render(DrawContext d, int mx, int my, float dt) {
+    renderBackground(d);
+    d.drawTexture(PANEL, x, y, 0, 0, 240, 238, 256, 256);
+    if (loading) {
+      label(d, "...", 112, 112, GOLD);
+      return;
+    }
+    label(d, tr(settings ? "exclude" : "title"), 10, 7, GOLD);
+    if (!settings) {
+      search.render(d, mx, my, dt);
+      if (query.isEmpty() && !search.isFocused()) label(d, tr("search"), 14, 21, 0xff958d80);
+    } else label(d, tr("hint"), 10, 21, TEAL);
+    String[] labels = {
+      settings ? "back" : "settings",
+      detail ? "detail" : "sum",
+      "c" + cat,
+      "s" + order,
+      desc ? "down" : "up",
+      smart ? "smart" : "merge",
+      "sort",
+      "bulk",
+      "reset"
+    };
+    int button = -1;
+    for (int i = 0; i < labels.length; i++) {
+      int top = y + 9 + i * 24;
+      boolean over = mx >= x + 182 && mx < x + 232 && my >= top && my < top + 21;
+      if (over) button = i;
+      d.fill(x + 182, top, x + 232, top + 21, over ? TEAL : 0xffaa7841);
+      d.fill(x + 183, top + 1, x + 231, top + 20, over ? 0xff345752 : 0xff39282b);
+      d.fill(x + 184, top + 2, x + 230, top + 3, over ? 0xff609384 : 0xff684638);
+      d.drawCenteredTextWithShadow(
+          textRenderer,
+          tr(labels[i]),
+          x + 207,
+          top + 6,
+          i == 5 && !allow ? 0xff888888 : i == 6 ? TEAL : GOLD);
+    }
+    int thumb = y + 35 + (max() == 0 ? 0 : 96 * offset / max());
+    d.fill(x + 173, y + 35, x + 178, y + 143, INK);
+    d.fill(x + 173, thumb, x + 178, thumb + 12, GOLD);
+    d.fill(x + 174, thumb + 2, x + 177, thumb + 10, 0xff42746b);
+    hover = settings ? -1 : cell(mx - x, my - y);
+    int bagIndex = bag(mx - x, my - y);
+    for (int k = 0; k < 54; k++) {
+      int j = offset * 9 + k;
+      int top = 35 + 18 * (k / 9);
+      if (settings) {
+        if (k % 9 == 0 && j / 9 < boxes.size()) {
+          var box = boxes.get(j / 9);
+          boolean over = cell(mx - x, my - y) >= 0 && cell(mx - x, my - y) / 9 == j / 9;
+          d.fill(x + 9, y + top, x + 171, y + top + 17, over ? 0xff61493b : INK);
+          label(
+              d,
+              (box.excluded() ? "[-] " : "[+] ") + box.pos().toShortString() + "   " + box.size(),
+              12,
+              top + 4,
+              box.excluded() ? 0xffdf9174 : TEAL);
+        }
+      } else {
+        Row row = j < rows.size() ? rows.get(j) : null;
+        slot(
+            d,
+            9 + 18 * (k % 9),
+            top,
+            row == null ? ItemStack.EMPTY : row.item,
+            row == null ? 0 : row.count,
+            hover == j);
+      }
+    }
+    int cap = slots.length - 36;
+    label(
+        d,
+        System.currentTimeMillis() < until
+            ? tr(message)
+            : tr("capacity", connected, used, cap, cap == 0 ? 0 : 100 * used / cap),
+        9,
+        146,
+        GOLD);
+    for (int i = 0; i < 36; i++)
+      slot(
+          d,
+          9 + i % 9 * 18,
+          i < 9 ? 215 : 158 + (i - 9) / 9 * 18,
+          slots[i],
+          slots[i].getCount(),
+          bagIndex == i);
+    if (button >= 0) d.drawTooltip(textRenderer, Text.literal(tr("h" + button)), mx, my);
+    else if (!settings && hover >= 0 && hover < rows.size()) {
+      Row row = rows.get(hover);
+      var tip = new ArrayList<>(getTooltipFromItem(client, row.item));
+      tip.add(
+          Text.literal(tr("distribution", row.count, row.counts.size()))
+              .formatted(Formatting.AQUA));
+      int n = 0;
+      for (var e : row.counts.entrySet()) {
+        if (n++ >= 6) {
+          tip.add(Text.literal("…"));
+          break;
+        }
+        tip.add(
+            Text.literal(boxes.get(e.getKey()).pos().toShortString() + " × " + e.getValue())
+                .formatted(Formatting.GRAY));
+      }
+      tip.add(Text.literal(tr("take")).formatted(Formatting.GOLD));
+      d.drawTooltip(textRenderer, tip, Optional.empty(), mx, my);
+    } else if (bagIndex >= 0 && !slots[bagIndex].isEmpty()) {
+      var tip = new ArrayList<>(getTooltipFromItem(client, slots[bagIndex]));
+      tip.add(Text.literal(tr("put")).formatted(Formatting.GOLD));
+      d.drawTooltip(textRenderer, tip, Optional.empty(), mx, my);
+    }
+  }
+}

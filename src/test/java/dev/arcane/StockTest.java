@@ -1,0 +1,151 @@
+package dev.arcane;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.*;
+import net.minecraft.Bootstrap;
+import net.minecraft.SharedConstants;
+import net.minecraft.item.*;
+import net.minecraft.nbt.*;
+import net.minecraft.text.Text;
+import org.junit.jupiter.api.*;
+
+class StockTest {
+  @BeforeAll
+  static void init() {
+    SharedConstants.createGameVersion();
+    Bootstrap.initialize();
+  }
+
+  Stock warehouse(int n) {
+    List<Stock.Group> g = new ArrayList<>();
+    for (int i = 0; i < n; i++) g.add(new Stock.Group(36 + i * 54, 90 + i * 54, false));
+    ItemStack[] a = new ItemStack[36 + n * 54];
+    Arrays.fill(a, ItemStack.EMPTY);
+    return new Stock(a, g);
+  }
+
+  ItemStack iron(int n) {
+    return new ItemStack(Items.IRON_INGOT, n);
+  }
+
+  @Test
+  void consolidate() {
+    Stock s = warehouse(3);
+    s.slots[36] = iron(32);
+    s.slots[90] = iron(50);
+    s.slots[144] = iron(40);
+    var totals = s.totals();
+    s.merge();
+    assertEquals(totals, s.totals());
+    assertEquals(64, s.slots[36].getCount());
+    assertEquals(58, s.slots[37].getCount());
+    assertTrue(s.slots[90].isEmpty() && s.slots[144].isEmpty());
+  }
+
+  @Test
+  void virtualTake() {
+    Stock s = warehouse(3);
+    s.slots[36] = iron(32);
+    s.slots[90] = iron(64);
+    s.slots[144] = iron(20);
+    var totals = s.totals();
+    assertEquals(116L, totals.get(Stock.Key.of(iron(1))));
+    assertEquals(64, s.take(36, false, false, -1));
+    assertEquals(26, s.take(90, false, true, -1));
+    assertEquals(0, s.take(36, false, false, -1));
+    assertEquals(totals, s.totals());
+  }
+
+  @Test
+  void exactTags() {
+    Stock s = warehouse(2);
+    for (int j = 0; j < 10; j++) {
+      var a = iron(8);
+      a.setCustomName(Text.literal("Drehmal"));
+      NbtCompound tag = a.getOrCreateNbt();
+      tag.putInt("CustomModelData", j);
+      tag.putString("Quest", "卷宗" + j);
+      tag.putIntArray("Data", new int[] {1, 3, j});
+      tag.putInt("map", j);
+      s.slots[36 + j] = a;
+    }
+    var totals = s.totals();
+    s.arrange();
+    s.merge();
+    assertEquals(10, s.totals().size());
+    assertEquals(totals, s.totals());
+  }
+
+  @Test
+  void noSpace() {
+    Stock s = warehouse(1);
+    for (int i = 0; i < s.slots.length; i++) s.slots[i] = iron(64);
+    assertEquals(0, s.deposit(10, 64, false));
+    assertEquals(0, s.take(36, false, false, -1));
+    for (var stack : s.slots) assertEquals(64, stack.getCount());
+  }
+
+  @Test
+  void protect() {
+    Stock s = warehouse(2);
+    s.slots[90] = iron(60);
+    s.slots[0] = iron(8);
+    s.slots[9] = iron(12);
+    s.slots[10] = new ItemStack(Items.DIAMOND);
+    assertEquals(12, s.bulk(true));
+    assertEquals(8, s.slots[0].getCount());
+    assertEquals(64, s.slots[90].getCount());
+    assertEquals(8, s.slots[91].getCount());
+    assertFalse(s.slots[10].isEmpty());
+  }
+
+  @Test
+  void shulkers() {
+    Stock s = warehouse(2);
+    s.groups.set(0, new Stock.Group(36, 90, true));
+    s.slots[9] = new ItemStack(Items.SHULKER_BOX);
+    s.deposit(9, 1, false);
+    s.arrange();
+    assertTrue(s.slots[90].isOf(Items.SHULKER_BOX));
+    assertTrue(s.valid());
+  }
+
+  @Test
+  void stress() {
+    var rng = new Random(2026);
+    var types =
+        List.of(
+            Items.IRON_INGOT,
+            Items.DIRT,
+            Items.APPLE,
+            Items.ARROW,
+            Items.REDSTONE,
+            Items.ENDER_PEARL,
+            Items.BOOK,
+            Items.IRON_AXE);
+    Stock s = warehouse(100);
+    for (int i = 36; i < s.slots.length; i++) {
+      var stack = new ItemStack(types.get(rng.nextInt(types.size())));
+      stack.setCount(1 + rng.nextInt(stack.getMaxCount()));
+      if (i % 4 == 0) stack.getOrCreateNbt().putInt("id", i % 125);
+      s.slots[i] = stack;
+    }
+    var counts = s.totals();
+    long start = System.nanoTime();
+    s.arrange();
+    System.out.println("5400 slots first arrange (ms) " + (System.nanoTime() - start) / 1e6);
+    assertTrue(s.valid());
+    assertEquals(counts, s.totals());
+    Stock copy = s.copy();
+    s.arrange();
+    for (int i = 36; i < s.slots.length; i++)
+      assertTrue(ItemStack.areEqual(s.slots[i], copy.slots[i]));
+    for (int j = 0; j < 500; j++) {
+      s.take(36 + rng.nextInt(5400), rng.nextBoolean(), rng.nextBoolean(), -1);
+      s.deposit(rng.nextInt(36), 64, false);
+    }
+    assertTrue(s.valid());
+    assertEquals(counts, s.totals());
+  }
+}

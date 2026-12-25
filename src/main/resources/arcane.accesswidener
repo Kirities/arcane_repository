@@ -1,0 +1,4 @@
+accessWidener v2 named
+accessible field net/minecraft/block/entity/LootableContainerBlockEntity lootTableId Lnet/minecraft/util/Identifier;
+accessible field net/minecraft/block/entity/LockableContainerBlockEntity lock Lnet/minecraft/inventory/ContainerLock;
+accessible method net/minecraft/block/entity/LootableContainerBlockEntity getInvStackList ()Lnet/minecraft/util/collection/DefaultedList;

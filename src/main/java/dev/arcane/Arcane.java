@@ -1,0 +1,94 @@
+package dev.arcane;
+
+import java.util.*;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.block.*;
+import net.minecraft.block.entity.*;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.*;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.*;
+import net.minecraft.util.*;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.World;
+
+public class Arcane implements ModInitializer {
+  static final Identifier ID = new Identifier("arcane_repository", "desk");
+  static final Desk DESK = new Desk();
+  static BlockEntityType<State> type;
+  static Rules rules;
+
+  public void onInitialize() {
+    rules = Rules.load(false, Rules.class);
+    Registry.register(Registries.BLOCK, ID, DESK);
+    Registry.register(Registries.ITEM, ID, new BlockItem(DESK, new Item.Settings()));
+    type =
+        Registry.register(
+            Registries.BLOCK_ENTITY_TYPE,
+            ID,
+            FabricBlockEntityTypeBuilder.create(State::new, DESK).build());
+    Sessions.init();
+    UseBlockCallback.EVENT.register(
+        (p, w, h, hit) -> {
+          if (p.isSneaking() && w.getBlockState(hit.getBlockPos()).isOf(DESK))
+            return DESK.onUse(DESK.getDefaultState(), w, hit.getBlockPos(), p, h, hit);
+          return ActionResult.PASS;
+        });
+  }
+
+  static class Desk extends Block implements BlockEntityProvider {
+    Desk() {
+      super(Settings.copy(Blocks.DARK_OAK_PLANKS).nonOpaque().strength(2.5f).luminance(s -> 5));
+    }
+
+    public BlockEntity createBlockEntity(BlockPos p, BlockState s) {
+      return new State(p, s);
+    }
+
+    public ActionResult onUse(
+        BlockState s, World w, BlockPos pos, PlayerEntity p, Hand h, BlockHitResult hit) {
+      if (!w.isClient && w.getBlockEntity(pos) instanceof State desk)
+        Sessions.open((net.minecraft.server.network.ServerPlayerEntity) p, desk, p.isSneaking());
+      return ActionResult.success(w.isClient);
+    }
+
+    public void randomDisplayTick(BlockState s, World w, BlockPos p, Random r) {
+      if (Rules.fx && r.nextInt(6) == 0)
+        w.addParticle(
+            ParticleTypes.END_ROD,
+            p.getX() + .25 + r.nextDouble() * .5,
+            p.getY() + 1.04,
+            p.getZ() + .5,
+            0,
+            .012,
+            0);
+    }
+  }
+
+  static class State extends BlockEntity {
+    boolean smart = rules != null && rules.smartDefault;
+    final Set<Long> excluded = new TreeSet<>();
+
+    State(BlockPos p, BlockState s) {
+      super(type, p, s);
+    }
+
+    protected void writeNbt(NbtCompound n) {
+      super.writeNbt(n);
+      n.putBoolean("Smart", smart);
+      n.putLongArray("Excluded", excluded.stream().mapToLong(Long::longValue).toArray());
+    }
+
+    public void readNbt(NbtCompound n) {
+      super.readNbt(n);
+      smart = n.getBoolean("Smart");
+      excluded.clear();
+      for (long l : n.getLongArray("Excluded")) excluded.add(l);
+    }
+  }
+}
