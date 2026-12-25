@@ -19,6 +19,7 @@ class Terminal extends Screen {
   final long token;
   int rev, seq, ack, cat, order, offset, x, y, inv, hover = -1, used, connected;
   long until;
+  long pendingSince;
   boolean settings, smart, allow, held, loading = true, detail, desc;
   int selected = -1;
   boolean chooser, scopeChanged;
@@ -180,7 +181,8 @@ class Terminal extends Screen {
     b.writeByte(op);
     b.writeInt(index);
     b.writeInt(arg);
-    ClientPlayNetworking.send(Arcane.ID, b);
+    pendingSince = System.currentTimeMillis();
+    ClientPlayNetworking.send(Sessions.CHANNEL, b);
   }
 
   public void removed() {
@@ -468,14 +470,23 @@ class Terminal extends Screen {
     int cap = slots.length - 36;
     label(
         d,
-        chooser
-            ? tr("manual")
-            : System.currentTimeMillis() < until
+        seq != ack && System.currentTimeMillis() - pendingSince > 450
+            ? tr(System.currentTimeMillis() - pendingSince > 5000 ? "timeout" : "syncing")
+            : System.currentTimeMillis() < until && message.equals("changed")
                 ? tr(message)
-                : manual()
-                    ? textRenderer.trimToWidth(
-                        boxes.get(selected).pos().toShortString() + "   " + used + "/" + cap, 162)
-                    : tr("capacity", connected, used, cap, cap == 0 ? 0 : 100 * used / cap),
+                : chooser
+                    ? tr("manual")
+                    : System.currentTimeMillis() < until
+                        ? tr(message)
+                        : manual()
+                            ? textRenderer.trimToWidth(
+                                boxes.get(selected).pos().toShortString()
+                                    + "   "
+                                    + used
+                                    + "/"
+                                    + cap,
+                                162)
+                            : tr("capacity", connected, used, cap, cap == 0 ? 0 : 100 * used / cap),
         9,
         146,
         GOLD);

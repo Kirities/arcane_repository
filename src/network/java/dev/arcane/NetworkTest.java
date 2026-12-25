@@ -376,7 +376,7 @@ public class NetworkTest implements FabricGameTest {
       case 32 -> {
         if (synced()) {
           ctx.assertTrue(
-              bots[0].status.equals("manual") && bots[1].status.equals("sorted"),
+              bots[0].status.equals("manual") && bots[1].status.equals("noMerge"),
               "server sort isolation");
           bots[0].act(Sessions.BULK, 0);
           bots[1].act(Sessions.BULK, 0);

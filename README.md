@@ -1,12 +1,12 @@
-# 奥术典藏 · Arcane Repository 1.1.1
+# 奥术典藏 · Arcane Repository 1.1.2
 
 面向 Minecraft Java 1.20.1 的 Fabric 仓库终端。真实物品始终在原版容器或玩家背包中。终端只记住整理模式与排除坐标。
 
-升级时四人退出游戏，先备份存档，再用 1.1.1 替换旧版。房主和所有加入者必须一起升级，本版使用新的仓库网络通道。不要同时保留两个版本。方块 ID、存档字段和配置格式未变。使用物品期间不处理仓库操作。
+升级时四人退出游戏，先备份存档，再用 1.1.2 替换旧版。客户端和房主或独立服务器均请升级。只有服务端更新后才能使用新配方。不要同时保留两个版本。方块 ID、存档字段和配置格式未变。使用物品期间不处理仓库操作。
 
 ## 安装与首次使用
 
-1. 先退出游戏，备份完整存档。建议复制 Drehmal 世界，在副本中试用。房主和每位加入者都用 Java 17、[Fabric Loader 0.16.14](https://fabricmc.net/use/installer/)、[Fabric API 0.92.2+1.20.1](https://modrinth.com/mod/fabric-api/version/0.92.2+1.20.1)。把 API 和 arcane_repository-1.1.1.jar 放入各自实例的 mods 目录。无需 IPN。
+1. 先退出游戏，备份完整存档。建议复制 Drehmal 世界，在副本中试用。房主和每位加入者都用 Java 17、[Fabric Loader 0.16.14](https://fabricmc.net/use/installer/)、[Fabric API 0.92.2+1.20.1](https://modrinth.com/mod/fabric-api/version/0.92.2+1.20.1)。把 API 和 arcane_repository-1.1.2.jar 放入各自实例的 mods 目录。无需 IPN。
 2. 先在远离任务机关的独立仓库试放。放置本身不会重排物品。按住 Shift 右键查看接入名单。核对坐标，点击一行在 [+] 接入和 [-] 排除之间切换。双箱一起排除。排除按位置保留，拆箱重放仍生效。不同终端独立设置，重放终端会清除该台的设置。
 3. 普通右键打开。先放少量普通材料，存取后去实体箱核对。房主照常对局域网开放，其他人加入时需使用相同模组版本。生存、创造模式可用，旁观和禁止修改世界的冒险模式禁用。八格外自动关闭。
 4. 退出使用时按 Esc 或背包键。拆台掉落自身，创造模式按原版规则。卸载前先拆除各台并备份，箱内物品仍在原位置。卸载其他物品模组造成的缺失不在保护范围内。
@@ -28,13 +28,9 @@
 
 ## 合成
 
-工作台按下表摆放，得到一个奥术典藏台。也可使用 `/give @s arcane_repository:desk`。
+**1 本普通书 + 1 个普通箱子 → 1 个奥术典藏台**。在背包的 2×2 合成格或工作台上任选两个格子，无序摆放，其他格留空。拿到书或箱子后可在原版配方书解锁。仅使用普通书和普通箱子，附魔书、书与笔、陷阱箱、木桶等不能替代。
 
-| 左 | 中 | 右 |
-|---|---|---|
-| 紫水晶碎片 | 书 | 紫水晶碎片 |
-| 金锭 | 末影珍珠 | 金锭 |
-| 深色橡木木板 | 深色橡木木板 | 深色橡木木板 |
+原来的九格配方已替换。命令仍为 `/give @s arcane_repository:desk`。
 
 ## 操作
 
@@ -44,6 +40,12 @@
 - 滚轮翻行或点击滚动条。点击搜索框输入中文名、英文名、注册 ID、自定义名或 @minecraft。右键框清空，回车或 Esc 退出输入。双语依赖本机语言资源，模组缺译或动态名称可能只匹配当前语言。分类按钮左键向后、右键向前循环。名称、数量、类型、ID 和升降序只改变显示。按“重置”清除筛选。
 - “合并 / 分类”显示当前物理整理模式，点击切换，作用于该终端所有用户。**R 或整理按钮只处理主仓库中未贴牌的容器，包括被搜索或分类隐藏的物品。** 合并尽可能保留原位，优先补齐较早堆叠，同类余量尽量回到首箱。分类会改变物品位置，先按类别分箱，容量紧张时共用余位。分类依据原版物品类和常见 ID，特殊物品可能归为其他。控制设置中可改键。
 - 遇到“库存已变化”请确认刷新后的目标再点。满仓或没有兼容目标时源物品留在原处。仓库只读取已加载、范围内的原版箱子与木桶，按 Y、Z、X 顺序。双箱两半都要符合条件。墙体、箱盖遮挡不影响连接。达到上限后剩余容器暂不显示，排除项也占名单名额。
+
+### 按整理没有明显变化时
+
+1. 状态栏显示“无需合并”时，点击右侧“合并”切换到“分类”，等服务器确认后再按 R。合并只集中相同堆叠。聚合显示的总数在物理整理前后应该相同，可切到“明细”查看分布。
+2. 处于贴牌箱时先点“主仓库”。如果所有箱子都贴了牌，就没有可自动整理的箱子。搜索框有焦点时，先按回车退出输入。
+3. 等待回执期间不会发送第二次物品操作。超过 5 秒将显示提示，请核对客户端和服务端版本，关闭界面重新打开，不要连续重复点击。
 
 ## 配置
 
@@ -68,10 +70,14 @@
 
 使用 JDK 17，设置 JAVA_HOME。Windows 运行 `gradlew.bat clean build`，macOS/Linux 运行 `sh gradlew clean build`。首次构建需联网获取 Gradle 8.8、Fabric Loom 1.7.4、Yarn 1.20.1+build.10 与游戏依赖。正式产物在 build/libs。源码已含贴图，构建不需要 Python。可选的 art.py 需要 Pillow 与 NumPy，用于重新生成原创资源和模型预览。
 
+运行 `gradlew.bat -PuiTest runClient` 在 build/uiTest 中创建全新的超平坦世界，使用实际 Terminal 界面触发操作并核对服务端库存、合成和回执，测试结束自动退出。
+
 运行 `gradlew.bat -PnetworkTest runGametest` 执行四客户端 TCP 回归，要求系统允许 127.0.0.1 随机端口。测试采用隔离的 Fabric TestServer 和独立测试账号，依次登录后并发操作。仅测试源码调整 TestServer 人数上限。每次运行在 build/networkTest 或 build/worldTest 下生成独立测试目录，避免重用旧箱子。运行 `gradlew.bat -PworldTest runGametest` 在 build/worldTest 创建临时世界。运行 `gradlew.bat -Ppreview runClient` 在 build/preview 用模拟库存检查搜索和按键并截图退出。切回发布版本前执行普通 clean build，不要发布带测试参数的构建。可选 IPN 联测使用 -PipnDir 指定仅含 IPN、libIPN 和 Fabric Language Kotlin 的本地目录。
 
 维护入口为 Scan（筛选）、Snapshot（验证与提交）、Stock（纯库存计划）、Sessions（服务端会话）、Client 和 Terminal（客户端同步与显示）。仅对明确支持的原版容器访问其库存列表。新增容器或升级映射后应先验证战利品、锁、槽位限制、比较器通知、会话失效与数据守恒，再在备份上回归。参考 [IPN 集成说明](https://github.com/blackd/Inventory-Profiles/tree/1.10-fixes) 与 [按键处理源码](https://github.com/blackd/Inventory-Profiles/blob/1.10-fixes/shared-sources/src/main/java/org/anti_ad/mc/ipnext/input/InventoryInputHandler.kt)。本模组使用独立 Screen，无虚拟 Slot，不依赖 IPN API。
 联测开发环境如未加载 Kotlin 运行库，请在 ipnDir 内从 Fabric Language Kotlin JAR 解出 META-INF/jars 目录，保留相对路径。
+
+
 
 
 

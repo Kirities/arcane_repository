@@ -20,13 +20,42 @@ public class WorldTest implements FabricGameTest {
     var functional = net.minecraft.registry.Registries.ITEM_GROUP.get(ItemGroups.FUNCTIONAL);
     var items = functional.getDisplayStacks().stream().map(ItemStack::getItem).toList();
     var deskItem = Arcane.DESK.asItem();
-    ctx.assertTrue(deskItem != Items.AIR && items.contains(Items.LECTERN)
-        && items.indexOf(deskItem) == items.indexOf(Items.LECTERN) + 1, "desk after lectern");
+    ctx.assertTrue(
+        deskItem != Items.AIR
+            && items.contains(Items.LECTERN)
+            && items.indexOf(deskItem) == items.indexOf(Items.LECTERN) + 1,
+        "desk after lectern");
     ctx.assertTrue(java.util.Collections.frequency(items, deskItem) == 1, "one creative entry");
-    ctx.assertTrue(ItemGroups.getSearchGroup().getDisplayStacks().stream()
-        .filter(stack -> stack.isOf(deskItem)).count() == 1, "search contains desk");
+    ctx.assertTrue(
+        ItemGroups.getSearchGroup().getDisplayStacks().stream()
+                .filter(stack -> stack.isOf(deskItem))
+                .count()
+            == 1,
+        "search contains desk");
     System.out.println("CREATIVE PASS: functional after lectern + search");
     var p = new ServerPlayerEntity(w.getServer(), w, new GameProfile(UUID.randomUUID(), "Scribe"));
+    for (int size : new int[] {2, 3}) {
+      for (boolean reverse : new boolean[] {false, true}) {
+        var stacks =
+            net.minecraft.util.collection.DefaultedList.ofSize(size * size, ItemStack.EMPTY);
+        var input =
+            new net.minecraft.inventory.CraftingInventory(
+                p.playerScreenHandler, size, size, stacks);
+        stacks.set(0, new ItemStack(reverse ? Items.BOOK : Items.CHEST));
+        stacks.set(size * size - 1, new ItemStack(reverse ? Items.CHEST : Items.BOOK));
+        var recipe =
+            w.getRecipeManager()
+                .getFirstMatch(net.minecraft.recipe.RecipeType.CRAFTING, input, w)
+                .orElseThrow();
+        var result = recipe.craft(input, w.getRegistryManager());
+        ctx.assertTrue(
+            recipe.getId().equals(Arcane.ID) && result.isOf(deskItem) && result.getCount() == 1,
+            "book and chest");
+        stacks.set(1, new ItemStack(Items.STICK));
+        ctx.assertTrue(!recipe.matches(input, w), "reject extra material");
+      }
+    }
+    System.out.println("RECIPE PASS: 2x2, 3x3, both orders, reject extra");
     var q = new ServerPlayerEntity(w.getServer(), w, new GameProfile(UUID.randomUUID(), "Keeper"));
     BlockPos pos = ctx.getAbsolutePos(new BlockPos(1, 2, 1));
     w.setBlockState(pos, Arcane.DESK.getDefaultState());

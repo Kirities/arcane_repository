@@ -1,14 +1,14 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.arcane.StockTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T16:22:11" time="0.264">
+<testsuite name="dev.arcane.StockTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T16:44:17" time="0.263">
   <properties />
-  <testcase name="consolidate()" classname="dev.arcane.StockTest" time="0.022" />
-  <testcase name="virtualTake()" classname="dev.arcane.StockTest" time="0.0" />
-  <testcase name="stress()" classname="dev.arcane.StockTest" time="0.179" />
-  <testcase name="silentRejectionRestoresPriorSlots()" classname="dev.arcane.StockTest" time="0.007" />
+  <testcase name="consolidate()" classname="dev.arcane.StockTest" time="0.014" />
+  <testcase name="virtualTake()" classname="dev.arcane.StockTest" time="0.001" />
+  <testcase name="stress()" classname="dev.arcane.StockTest" time="0.187" />
+  <testcase name="silentRejectionRestoresPriorSlots()" classname="dev.arcane.StockTest" time="0.005" />
   <testcase name="exactTags()" classname="dev.arcane.StockTest" time="0.018" />
-  <testcase name="protect()" classname="dev.arcane.StockTest" time="0.002" />
+  <testcase name="protect()" classname="dev.arcane.StockTest" time="0.003" />
   <testcase name="shulkers()" classname="dev.arcane.StockTest" time="0.001" />
-  <testcase name="rollbackEvenWhenRestoreThrows()" classname="dev.arcane.StockTest" time="0.004" />
-  <testcase name="sameNameOnlyDeepTagDiffers()" classname="dev.arcane.StockTest" time="0.022" />
+  <testcase name="rollbackEvenWhenRestoreThrows()" classname="dev.arcane.StockTest" time="0.006" />
+  <testcase name="sameNameOnlyDeepTagDiffers()" classname="dev.arcane.StockTest" time="0.023" />
   <testcase name="noSpace()" classname="dev.arcane.StockTest" time="0.001" />
 </testsuite>

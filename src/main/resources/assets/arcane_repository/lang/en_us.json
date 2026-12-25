@@ -1,5 +1,10 @@
 {
   "ar.title": "Arcane Repository",
+  "ar.noBoxes": "No main storage connected",
+  "ar.inOrder": "Already organized",
+  "ar.noMerge": "No merges. Try Group mode.",
+  "ar.syncing": "Waiting for server...",
+  "ar.timeout": "Reopen and check versions",
   "ar.bind": "Organize repository",
   "ar.search": "Name, ID or @mod",
   "ar.exclude": "Container ledger",

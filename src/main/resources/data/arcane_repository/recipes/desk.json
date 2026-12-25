@@ -1,28 +1,16 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "ABA",
-    "GEG",
-    "DDD"
-  ],
-  "key": {
-    "A": {
-      "item": "minecraft:amethyst_shard"
-    },
-    "B": {
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
       "item": "minecraft:book"
     },
-    "G": {
-      "item": "minecraft:gold_ingot"
-    },
-    "E": {
-      "item": "minecraft:ender_pearl"
-    },
-    "D": {
-      "item": "minecraft:dark_oak_planks"
+    {
+      "item": "minecraft:chest"
     }
-  },
+  ],
   "result": {
-    "item": "arcane_repository:desk"
+    "item": "arcane_repository:desk",
+    "count": 1
   }
 }

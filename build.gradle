@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.7.4' }
-version='1.1.1'
+version='1.1.2'
 group='dev.arcane'
 repositories { mavenCentral() }
 dependencies {
@@ -49,6 +49,17 @@ if (project.hasProperty('preview')) {
 }
 if(project.hasProperty('ipnDir')) dependencies { modRuntimeOnly fileTree(dir: project.property('ipnDir'), include: '*.jar') }
 if(project.hasProperty('ipnDir')) dependencies { runtimeOnly fileTree(dir: project.property('ipnDir'), include: 'META-INF/jars/*.jar') }
+
+processResources.inputs.property('uiTest',project.hasProperty('uiTest'))
+if (project.hasProperty('uiTest')) {
+    sourceSets.main.java.srcDir 'src/uitest/java'
+    processResources {
+        filesMatching('fabric.mod.json') {
+            filter { line -> line.replace('"dev.arcane.Client"','"dev.arcane.Client","dev.arcane.UiTest"') }
+        }
+    }
+    loom.runs.client.runDir 'build/uiTest'
+}
 
 
 

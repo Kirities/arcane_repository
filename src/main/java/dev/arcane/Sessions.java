@@ -130,7 +130,14 @@ final class Sessions {
       boolean changed = !now.matches(view);
       String status = "";
       if (op >= 0) {
-        if (rev != revision || changed) status = "changed";
+        // Navigation carries no inventory writes. Unrelated slot changes should not
+        // block it when the displayed box index still identifies the same target.
+        if (op == SELECT
+            && view != null
+            && (index == -1 || (rev == revision && now.boxes.equals(view.boxes)))) {
+          status = act(now, op, index, arg);
+          now = new Snapshot(p, desk, selected);
+        } else if (rev != revision || changed) status = "changed";
         else {
           status = act(now, op, index, arg);
           now = new Snapshot(p, desk, selected);
@@ -177,6 +184,14 @@ final class Sessions {
         sortTick = tick;
         if (before.smart) plan.arrange();
         else plan.merge();
+        if (plan.groups.isEmpty()) return "noBoxes";
+        boolean different = false;
+        for (int slot = 36; slot < plan.slots.length; slot++)
+          if (!ItemStack.areEqual(before.stock.slots[slot], plan.slots[slot])) {
+            different = true;
+            break;
+          }
+        if (!different) return before.smart ? "inOrder" : "noMerge";
         moved = 1;
       }
       default -> {
