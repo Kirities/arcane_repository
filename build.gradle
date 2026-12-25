@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.7.4' }
-version='1.1.4'
+version='1.1.5'
 group='dev.arcane'
 repositories { mavenCentral() }
 dependencies {
@@ -59,4 +59,12 @@ if (project.hasProperty('uiTest')) {
         }
     }
     loom.runs.client.runDir 'build/uiTest'
+}
+
+// Minecraft loads en_us first, then the selected client locale.
+['zh_hk', 'lzh'].each { locale ->
+    processResources.from('src/main/resources/assets/arcane_repository/lang/zh_tw.json') {
+        into 'assets/arcane_repository/lang'
+        rename { locale + '.json' }
+    }
 }

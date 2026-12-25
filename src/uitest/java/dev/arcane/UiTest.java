@@ -69,6 +69,17 @@ public final class UiTest implements ClientModInitializer {
       throw new AssertionError("UI timeout at stage " + stage + " screen=" + mc.currentScreen);
     if (mc.getOverlay() != null) return;
     if (stage == 0 && mc.currentScreen instanceof TitleScreen) {
+      for (String code : java.util.List.of("zh_cn", "zh_tw", "zh_hk", "lzh", "ja_jp", "fr_fr")) {
+        var lang = net.minecraft.client.resource.language.TranslationStorage.load(
+            mc.getResourceManager(), java.util.List.of("en_us", code), false);
+        String expected = switch (code) {
+          case "zh_cn" -> "奥术典藏";
+          case "zh_tw", "zh_hk", "lzh" -> "奧術典藏";
+          default -> "Arcane Repository";
+        };
+        require(expected.equals(lang.get("ar.title")), "locale " + code);
+      }
+      System.out.println("LANGUAGE PASS");
       verifyModels(mc);
       next(1);
       mc.createIntegratedServerLoader()

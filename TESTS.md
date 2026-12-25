@@ -1,3 +1,9 @@
+# Arcane Repository 1.1.5
+
+- JDK 17, Minecraft Java 1.20.1, Fabric. The clean release build passed all 14 unit tests.
+- The client loaded the expected title for zh_cn, zh_tw, zh_hk and lzh. Japanese and French fell back to English. The live terminal test ran with zh_hk and passed sorting, signed storage, transfers, crafting and model checks.
+- The release JAR contains all 73 keys in each of five locale files with matching format placeholders. No storage or network code changed.
+
 # 奥术典藏 1.1.4 · 朝向与分类
 
 在 JDK 17、Fabric 1.20.1 的隔离环境中运行，未使用玩家存档。
