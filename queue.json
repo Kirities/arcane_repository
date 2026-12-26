@@ -1,13 +1,6 @@
 {
   "schema": 1,
-  "waiting": [
-    {
-      "id": "0be21bede2b0480b8c2231899c9129a3",
-      "owner": "zli241707-droid",
-      "queued": "2026-12-26T13:11:07.610868+00:00",
-      "run": "26d43f2b5c5c4e078e2319181de3cb48"
-    }
-  ],
+  "waiting": [],
   "closed": [
     "55c862b3ae2b43e88e461a0113763044",
     "9b29a5634b03435a980735b58fc9299d",
@@ -17,12 +10,13 @@
     "26eada45cf854babaccb0d23ebd28112",
     "16855fa88db04a8ea377b55b7105af2d",
     "c9e4ccf5f5e34f5f80a453d0147098a2",
-    "924164d81aa1439c9d31fd2c94ba89f5"
+    "924164d81aa1439c9d31fd2c94ba89f5",
+    "0be21bede2b0480b8c2231899c9129a3"
   ],
   "last_completed": {
-    "id": "924164d81aa1439c9d31fd2c94ba89f5",
-    "owner": "Kirities",
-    "main": "2c2706768dd1accc4d3d6f687860f7999ce830f0",
-    "completed": "2026-12-26T13:00:40.845532+00:00"
+    "id": "0be21bede2b0480b8c2231899c9129a3",
+    "owner": "zli241707-droid",
+    "main": "d8f65357f1a42339e75549b051cf6424b9ea6b77",
+    "completed": "2026-12-26T13:36:24.713458+00:00"
   }
 }
