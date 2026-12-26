@@ -1,22 +1,16 @@
 {
   "schema": 1,
-  "waiting": [
-    {
-      "id": "161e52d2fa074780b5dc6971d40be736",
-      "owner": "Kirities",
-      "queued": "2026-12-25T18:16:18.113361+00:00",
-      "run": "7ee5fc194b6643bbbeac4a5a82299f57"
-    }
-  ],
+  "waiting": [],
   "closed": [
     "55c862b3ae2b43e88e461a0113763044",
     "9b29a5634b03435a980735b58fc9299d",
-    "a0bf5d2bc12e418f867398e7f8bcc6e2"
+    "a0bf5d2bc12e418f867398e7f8bcc6e2",
+    "161e52d2fa074780b5dc6971d40be736"
   ],
   "last_completed": {
-    "id": "a0bf5d2bc12e418f867398e7f8bcc6e2",
-    "owner": "zli241707-droid",
-    "main": "f7d8da41f9831bdd355042c409b764be5c937d7a",
-    "completed": "2026-12-26T04:19:14.126496+00:00"
+    "id": "161e52d2fa074780b5dc6971d40be736",
+    "owner": "Kirities",
+    "main": "62362c783574d70b7faf6d15278f3fbded5ad61b",
+    "completed": "2026-12-26T04:21:52.216153+00:00"
   }
 }
