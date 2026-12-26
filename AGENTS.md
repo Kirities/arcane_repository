@@ -12,6 +12,31 @@ Both Kirities and zli241707-droid follow the **same** steps. No fixed roles.
 before each request, including in a scheduled run. A new chat must not assume
 that its local checkout or remembered lock is current.
 
+## Next mod change · 下次修改模组
+
+Codex sessions for either maintainer must read [TODO.md](TODO.md) before editing the mod.
+Under the same development lock, implement and test the pending desk controls alongside
+the requested change. Check off only verified work. Leave blocked items open and explain why.
+
+- The server validates and saves type switches in each desk block entity's world data.
+  All users of that desk share them. Never store them per player, per client or globally.
+  After an authorized change at A, refresh all A viewers and reject stale requests.
+  Leave B's settings alone. Switching types moves no items.
+- Permanently deny Ender Chests and all dyed and undyed Shulker Boxes as containers
+  on the server. Never scan or count contents, sort, transfer or allow signed access.
+  Omit them from settings and rosters, even as disabled rows. Remove or ignore
+  legacy `shulkers`. Test that `shulkers=true`, old saves and client requests cannot
+  bypass this rule. Preserve handling of items inside ordinary chests.
+
+双方的 Codex 下次改模组前先读 [待办清单](TODO.md)，在同一开发锁内一并实现并测试典藏台设置。
+验证通过才能勾选，受阻项保持未完成并说明原因。
+
+- 服务端校验开关并写入各台方块实体的世界存档。同台共享，不按玩家、客户端或全服保存。
+  有权玩家修改 A 后刷新所有 A 台用户，拒绝旧请求，B 台设置不变。切换不搬动物品。
+- 服务端永久禁止接入末影箱和全部染色、未染色潜影盒，禁止扫描内部、统计、整理、存取和贴牌访问。
+  设置和名册中连灰色选项都不显示。删除或忽略旧 `shulkers`，回归测试覆盖
+  `shulkers=true`、旧存档及客户端请求，均不得启用。普通箱内物品处理保持原样。
+
 ## 1. Decide whether to queue
 
 - Read-only questions and status checks need no ticket. For ANY project change
