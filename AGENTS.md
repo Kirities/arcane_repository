@@ -12,6 +12,35 @@ Both Kirities and zli241707-droid follow the **same** steps. No fixed roles.
 before each request, including in a scheduled run. A new chat must not assume
 that its local checkout or remembered lock is current.
 
+## Publish every mod update · 每次模组更新都要发版
+
+Both maintainers’ Codex sessions must publish a **GitHub Release** for every completed
+mod update, including bug fixes, under the same queue lock. Skip publication for
+documentation-only or workflow-only changes, or when the requester explicitly defers it.
+
+1. Check remote tags, Releases and main before choosing the next unused version.
+   Match the Gradle version, mod metadata, JAR filename and tag.
+2. After tests, a clean build and verification of the pushed main commit, tag that
+   exact commit as `vX.Y.Z`. Publish the stable Release as **Latest** with English
+   notes followed by Chinese. Attach the installable JAR and matching source ZIP.
+   Put the JAR download link first. If asset uploads fail, use verified direct
+   links pinned to that commit for both files and disclose the fallback.
+3. Before `Q finish`, verify the tag target and the public
+   [Latest Release](https://github.com/Kirities/arcane_repository/releases/latest).
+   Download both files from the published page and compare their SHA-256 values
+   with the tested artifacts. Report the Release and JAR links. If publication or
+   verification fails, report the blocker and follow section 4. A push, tag or
+   draft alone does not complete a mod update.
+
+双方的 Codex 每次完成模组更新（含修复）都要在同一把开发锁内发布 GitHub Release。
+仅改文档或协作流程、用户明确要求暂不发布时除外。
+
+1. 先核对远端标签、发布记录和主线，选择未占用的新版本号，确保构建配置、模组信息、JAR 文件名和标签一致。
+2. 测试和干净构建通过、核实主线推送后，给对应提交打标签。正式版标为 **Latest**，说明英文在前、中文在后。
+   附上可安装的 JAR 和配套源码 ZIP，顶部放 JAR 下载直链。附件上传失败时，改用固定到该提交的两个已验证直链，并说明情况。
+3. 交接前核对标签指向和公开的最新发布页，从页面下载两份文件并与测试产物比对 SHA-256。
+   回复中提供发布页和 JAR 直链。发布或验证失败时按第 4 节报告阻塞。仅推送、打标签或保存草稿均不算完成。
+
 ## Next mod change · 下次修改模组
 
 Codex sessions for either maintainer must read [TODO.md](TODO.md) before editing the mod.
@@ -134,6 +163,9 @@ or vice versa. No shared account, fixed watcher or manual reminder is needed.
   and downloads. A local commit, open PR or elapsed timeout is not completion.
 
 ## 4. Finish and hand off
+
+For mod updates, complete the publication checks above before releasing the lock.
+模组更新须先完成上方发版核验，再释放开发锁。
 
 - After verified delivery (or verified no-op), run `Q check T R`, then
   `Q finish T R` once. Require CLOSED. Run `Q status` and verify T has left
