@@ -45,64 +45,148 @@ final class Stock {
     if (i instanceof SwordItem
         || i instanceof RangedWeaponItem
         || i instanceof TridentItem
-        || i instanceof ArrowItem || path.endsWith("_sword")) return 3;
-    if (i instanceof ArmorItem || i instanceof ShieldItem || i instanceof ElytraItem
-        || i instanceof HorseArmorItem || path.endsWith("_helmet") || path.endsWith("_boots")
-        || path.endsWith("_leggings") || path.endsWith("_chestplate")) return 5;
+        || i instanceof ArrowItem
+        || path.endsWith("_sword")) return 3;
+    if (i instanceof ArmorItem
+        || i instanceof ShieldItem
+        || i instanceof ElytraItem
+        || i instanceof HorseArmorItem
+        || path.endsWith("_helmet")
+        || path.endsWith("_boots")
+        || path.endsWith("_leggings")
+        || path.endsWith("_chestplate")) return 5;
     if (i instanceof ToolItem
         || i instanceof FishingRodItem
         || i instanceof ShearsItem
         || i instanceof FlintAndSteelItem
-        || i instanceof BrushItem || i instanceof BucketItem || i instanceof BoatItem
-        || i instanceof MinecartItem || TOOLS.contains(path)
-        || path.endsWith("_axe") || path.endsWith("_pickaxe") || path.endsWith("_shovel")
+        || i instanceof BrushItem
+        || i instanceof BucketItem
+        || i instanceof BoatItem
+        || i instanceof MinecartItem
+        || TOOLS.contains(path)
+        || path.endsWith("_axe")
+        || path.endsWith("_pickaxe")
+        || path.endsWith("_shovel")
         || path.endsWith("_hoe")) return 4;
     if (i instanceof PotionItem || BREW.contains(path)) return 7;
     if (i.isFood()) return 6;
     // Mineral forms take precedence over circuitry (e.g. deepslate redstone ore).
-    if (path.endsWith("_ore") || path.endsWith("_ingot") || path.endsWith("_nugget")
-        || path.endsWith("_dust") || path.endsWith("_gem") || path.startsWith("raw_")
+    if (path.endsWith("_ore")
+        || path.endsWith("_ingot")
+        || path.endsWith("_nugget")
+        || path.endsWith("_dust")
+        || path.endsWith("_gem")
+        || path.startsWith("raw_")
         || MATERIAL.contains(path)) return 2;
     if (path.contains("redstone")
         || path.contains("piston")
         || path.endsWith("_button")
         || path.endsWith("pressure_plate")
-        || RED.contains(path) || path.endsWith("_rail") || path.endsWith("_trapdoor")) return 8;
+        || RED.contains(path)
+        || path.endsWith("_rail")
+        || path.endsWith("_trapdoor")) return 8;
     // Resolve tags per operation so /reload takes effect without stale global caches.
-    if (i.getRegistryEntry().streamTags().anyMatch(tag -> {
-      var id = tag.id();
-      return (id.getNamespace().equals("c") || id.getNamespace().equals("forge"))
-          && RESOURCE_TAGS.contains(id.getPath().split("/", 2)[0]);
-    })) return 2;
+    if (i.getRegistryEntry()
+        .streamTags()
+        .anyMatch(
+            tag -> {
+              var id = tag.id();
+              return (id.getNamespace().equals("c") || id.getNamespace().equals("forge"))
+                  && RESOURCE_TAGS.contains(id.getPath().split("/", 2)[0]);
+            })) return 2;
     if (i instanceof BlockItem b
-        && (b.getBlock() instanceof PlantBlock || b.getBlock() instanceof LeavesBlock
-            || b.getBlock() instanceof SaplingBlock || path.endsWith("_log")
-            || path.endsWith("_wood") || path.endsWith("_stem") || path.endsWith("_hyphae")
-            || path.endsWith("_sapling") || path.endsWith("_coral") || path.endsWith("_coral_fan")
-            || path.endsWith("_coral_block") || NATURE.contains(path))) return 9;
+        && (b.getBlock() instanceof PlantBlock
+            || b.getBlock() instanceof LeavesBlock
+            || b.getBlock() instanceof SaplingBlock
+            || path.endsWith("_log")
+            || path.endsWith("_wood")
+            || path.endsWith("_stem")
+            || path.endsWith("_hyphae")
+            || path.endsWith("_sapling")
+            || path.endsWith("_coral")
+            || path.endsWith("_coral_fan")
+            || path.endsWith("_coral_block")
+            || NATURE.contains(path))) return 9;
     if (i instanceof BlockItem) return 1;
     return 10;
   }
 
-  private static final Set<String> RESOURCE_TAGS = Set.of(
-      "ores", "gems", "ingots", "nuggets", "raw_materials", "dusts", "plates", "crystals");
-  private static final Set<String> TOOLS = Set.of(
-      "compass", "recovery_compass", "clock", "spyglass", "lead", "map", "filled_map",
-      "carrot_on_a_stick", "warped_fungus_on_a_stick", "saddle", "name_tag");
-  private static final Set<String> NATURE = Set.of(
-      "cactus", "bamboo", "moss_block", "moss_carpet", "vine", "lily_pad", "sugar_cane",
-      "spore_blossom", "hanging_roots", "grass_block", "podzol", "mycelium", "dirt",
-      "rooted_dirt", "coarse_dirt", "bee_nest", "pumpkin", "melon");
+  private static final Set<String> RESOURCE_TAGS =
+      Set.of("ores", "gems", "ingots", "nuggets", "raw_materials", "dusts", "plates", "crystals");
+  private static final Set<String> TOOLS =
+      Set.of(
+          "compass",
+          "recovery_compass",
+          "clock",
+          "spyglass",
+          "lead",
+          "map",
+          "filled_map",
+          "carrot_on_a_stick",
+          "warped_fungus_on_a_stick",
+          "saddle",
+          "name_tag");
+  private static final Set<String> NATURE =
+      Set.of(
+          "cactus",
+          "bamboo",
+          "moss_block",
+          "moss_carpet",
+          "vine",
+          "lily_pad",
+          "sugar_cane",
+          "spore_blossom",
+          "hanging_roots",
+          "grass_block",
+          "podzol",
+          "mycelium",
+          "dirt",
+          "rooted_dirt",
+          "coarse_dirt",
+          "bee_nest",
+          "pumpkin",
+          "melon");
 
   // Group variants before comparing registry IDs. Never use this key to merge stacks.
-  private static final List<String> FAMILIES = List.of(
-      "pickaxe", "axe", "shovel", "hoe", "sword", "helmet", "chestplate", "leggings",
-      "boots", "horse_armor", "bucket", "arrow", "potion", "rail", "button", "pressure_plate",
-      "log", "wood", "sapling", "leaves", "seeds", "dye", "carpet", "wool", "bed",
-      "stained_glass_pane", "stained_glass", "concrete_powder", "concrete", "terracotta",
-      "shulker_box", "spawn_egg", "banner", "boat", "minecart");
+  private static final List<String> FAMILIES =
+      List.of(
+          "pickaxe",
+          "axe",
+          "shovel",
+          "hoe",
+          "sword",
+          "helmet",
+          "chestplate",
+          "leggings",
+          "boots",
+          "horse_armor",
+          "bucket",
+          "arrow",
+          "potion",
+          "rail",
+          "button",
+          "pressure_plate",
+          "log",
+          "wood",
+          "sapling",
+          "leaves",
+          "seeds",
+          "dye",
+          "carpet",
+          "wool",
+          "bed",
+          "stained_glass_pane",
+          "stained_glass",
+          "concrete_powder",
+          "concrete",
+          "terracotta",
+          "shulker_box",
+          "spawn_egg",
+          "banner",
+          "boat",
+          "minecart");
 
-  record SortKey(int category, String family, String id) implements Comparable<SortKey> {
+  record SortKey(int category, String family, String id) {
     static SortKey of(Item item) {
       var id = Registries.ITEM.getId(item);
       String path = id.getPath();
@@ -113,25 +197,30 @@ final class Stock {
           break;
         }
       }
-      if (path.endsWith("_ore") || path.endsWith("_ingot") || path.endsWith("_nugget")
-          || path.endsWith("_dust") || path.startsWith("raw_")
+      if (path.endsWith("_ore")
+          || path.endsWith("_ingot")
+          || path.endsWith("_nugget")
+          || path.endsWith("_dust")
+          || path.startsWith("raw_")
           || path.endsWith("_block") && MATERIAL.contains(path))
-        family = path.replaceFirst("^(deepslate_|nether_|raw_)", "")
-            .replaceFirst("_(ore|ingot|nugget|dust|block)$", "");
+        family =
+            path.replaceFirst("^(deepslate_|nether_|raw_)", "")
+                .replaceFirst("_(ore|ingot|nugget|dust|block)$", "");
       return new SortKey(Stock.category(item), family, id.toString());
-    }
-
-    public int compareTo(SortKey other) {
-      int c = Integer.compare(category, other.category);
-      if (c == 0) c = family.compareTo(other.family);
-      return c == 0 ? id.compareTo(other.id) : c;
     }
   }
 
   static final Set<String> RED =
       Set.of(
-          "rail", "tnt", "note_block", "sculk_sensor", "calibrated_sculk_sensor",
-          "trapped_chest", "lightning_rod", "iron_door", "hopper",
+          "rail",
+          "tnt",
+          "note_block",
+          "sculk_sensor",
+          "calibrated_sculk_sensor",
+          "trapped_chest",
+          "lightning_rod",
+          "iron_door",
+          "hopper",
           "dispenser",
           "dropper",
           "lever",
@@ -159,11 +248,33 @@ final class Stock {
           "glowstone_dust");
   static final Set<String> MATERIAL =
       Set.of(
-          "iron_block", "gold_block", "diamond_block", "emerald_block", "copper_block",
-          "netherite_block", "coal_block", "lapis_block", "bone", "bone_meal", "feather",
-          "gunpowder", "slime_ball", "paper", "honeycomb", "brick", "nether_brick",
-          "prismarine_shard", "prismarine_crystals", "ender_pearl", "blaze_rod", "wheat",
-          "rabbit_hide", "scute", "ink_sac", "glow_ink_sac", "diamond",
+          "iron_block",
+          "gold_block",
+          "diamond_block",
+          "emerald_block",
+          "copper_block",
+          "netherite_block",
+          "coal_block",
+          "lapis_block",
+          "bone",
+          "bone_meal",
+          "feather",
+          "gunpowder",
+          "slime_ball",
+          "paper",
+          "honeycomb",
+          "brick",
+          "nether_brick",
+          "prismarine_shard",
+          "prismarine_crystals",
+          "ender_pearl",
+          "blaze_rod",
+          "wheat",
+          "rabbit_hide",
+          "scute",
+          "ink_sac",
+          "glow_ink_sac",
+          "diamond",
           "emerald",
           "amethyst_shard",
           "quartz",
@@ -311,42 +422,92 @@ final class Stock {
     }
   }
 
-  void merge() {
-    combineStacks();
-    // Preserve slots within each box. Only move whole remaining stacks towards the desk.
-    var normal = new ArrayDeque<Integer>();
-    var restricted = new ArrayDeque<Integer>();
-    for (Group group : groups) {
-      for (int src = group.start; src < group.end; src++) {
-        var stack = slots[src];
-        if (stack.isEmpty()) continue;
-        var queue =
-            stack.getItem().canBeNested()
-                    && !restricted.isEmpty()
-                    && (normal.isEmpty() || restricted.peekFirst() < normal.peekFirst())
-                ? restricted
-                : normal;
-        if (!queue.isEmpty()) move(src, queue.removeFirst(), stack.getCount());
-      }
-      var free = group.restricted ? restricted : normal;
-      for (int slot = group.start; slot < group.end; slot++)
-        if (slots[slot].isEmpty()) free.addLast(slot);
+  // Capture vanilla search order on server startup and on remote clients.
+  // The sort never calls creative-tab callbacks during an inventory transaction.
+  private static volatile Map<Item, Integer> creativeOrder = Map.of();
+
+  static void indexCreative(net.minecraft.server.MinecraftServer server) {
+    try {
+      ItemGroups.updateDisplayContext(
+          server.getOverworld().getEnabledFeatures(), false, server.getRegistryManager());
+      captureCreativeOrder();
+    } catch (RuntimeException e) {
+      creativeOrder = Map.of();
+      Sessions.LOG.warn("Using registry order because creative tabs are unavailable", e);
     }
-    // A free slot earlier in a box can precede a full stack of the same item.
-    // Normalize once so repeating the command does not reshuffle that box.
-    combineStacks();
+  }
+
+  static void captureCreativeOrder() {
+    var index = new IdentityHashMap<Item, Integer>();
+    for (var stack : ItemGroups.getSearchGroup().getDisplayStacks())
+      index.putIfAbsent(stack.getItem(), index.size());
+    creativeOrder = Map.copyOf(index);
+  }
+
+  private record Family(int category, String name) {}
+
+  private record Variant(String name, int enchantments, int damage, String potion, String tag) {
+    static Variant of(ItemStack s) {
+      var tag = s.getNbt();
+      int score = 0;
+      if (tag != null)
+        for (String key : List.of("Enchantments", "StoredEnchantments")) {
+          var list = tag.getList(key, 10);
+          for (int i = 0; i < list.size(); i++) score += list.getCompound(i).getShort("lvl");
+        }
+      return new Variant(
+          s.hasCustomName() ? tag.getCompound("display").getString("Name") : "",
+          -score,
+          s.getDamage(),
+          tag == null ? "" : tag.getString("Potion"),
+          Objects.toString(tag, ""));
+    }
+  }
+
+  // Derive each family's position from its earliest creative entry. This keeps
+  // related forms adjacent even when vanilla puts them in different tabs.
+  static Comparator<ItemStack> orderFor(Collection<ItemStack> items) {
+    var order = creativeOrder;
+    var keys = new IdentityHashMap<Item, SortKey>();
+    var familyOrder = new HashMap<Family, Integer>();
+    var variants = new IdentityHashMap<ItemStack, Variant>();
+    for (var stack : items) {
+      Item item = stack.getItem();
+      if (keys.containsKey(item)) continue;
+      var key = SortKey.of(item);
+      keys.put(item, key);
+      familyOrder.merge(
+          new Family(key.category, key.family),
+          order.getOrDefault(item, Integer.MAX_VALUE),
+          Math::min);
+    }
+    java.util.function.Function<ItemStack, Variant> variant =
+        s -> variants.computeIfAbsent(s, Variant::of);
+    Comparator<SortKey> byFamily =
+        Comparator.comparingInt(SortKey::category)
+            .thenComparingInt(k -> familyOrder.get(new Family(k.category, k.family)))
+            .thenComparing(SortKey::family);
+    return Comparator.comparing((ItemStack s) -> keys.get(s.getItem()), byFamily)
+        .thenComparingInt(s -> order.getOrDefault(s.getItem(), Integer.MAX_VALUE))
+        .thenComparing(Stock::id)
+        .thenComparing(
+            variant,
+            Comparator.comparing(Variant::name)
+                .thenComparingInt(Variant::enchantments)
+                .thenComparingInt(Variant::damage)
+                .thenComparing(Variant::potion)
+                .thenComparing(Variant::tag))
+        .thenComparing(Comparator.comparingInt(ItemStack::getCount).reversed());
   }
 
   void arrange() {
     combineStacks();
     List<ItemStack> items = new ArrayList<>();
     for (int i = 36; i < slots.length; i++) if (!slots[i].isEmpty()) items.add(slots[i]);
-    items.sort(
-        Comparator.comparing((ItemStack s) -> s.getItem().canBeNested())
-            .thenComparing(this::sortKey)
-            .thenComparingInt(ItemStack::getDamage)
-            .thenComparing(s -> Objects.toString(s.getNbt(), ""))
-            .thenComparing(Comparator.comparingInt(ItemStack::getCount).reversed()));
+    var order = orderFor(items);
+    if (groups.stream().anyMatch(Group::restricted))
+      order = Comparator.comparing((ItemStack s) -> s.getItem().canBeNested()).thenComparing(order);
+    items.sort(order);
     int[] next = groups.stream().mapToInt(Group::start).toArray();
     int[] kind = new int[next.length];
     ItemStack[] plan = slots.clone();

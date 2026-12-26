@@ -34,12 +34,14 @@ public class Preview implements ClientModInitializer {
                         slots[41] = new ItemStack(Items.FILLED_MAP);
                       }
                       rebuild();
-                    } else if (op == Sessions.SORT || op == Sessions.BULK) seq++;
+                    } else if (op == Sessions.SORT || op == Sessions.BULK) {
+                      // This preview has no connection. Acknowledge the simulated request.
+                      ack = ++seq;
+                    }
                   }
                 };
             mc.setScreen(t);
             t.loading = false;
-            t.allow = true;
             t.slots = new ItemStack[198];
             Arrays.fill(t.slots, ItemStack.EMPTY);
             for (int n = 0; n < 3; n++)
@@ -102,6 +104,7 @@ public class Preview implements ClientModInitializer {
             t.slots[9] = new ItemStack(Arcane.DESK);
             t.slots[10] = new ItemStack(Items.MAP);
             t.slots[11] = new ItemStack(Items.COMPASS);
+            t.order = 2;
             t.rebuild();
             if (t.rows.size() != 40 || t.rows.stream().noneMatch(r -> r.count == 116))
               throw new AssertionError("aggregation");
@@ -122,6 +125,11 @@ public class Preview implements ClientModInitializer {
             System.out.println("PREVIEW SEARCH AND R PASSED");
           }
           if (ticks == 20) {
+            try (var image = ScreenshotRecorder.takeScreenshot(mc.getFramebuffer())) {
+              image.writeTo(Path.of("main.png"));
+            } catch (Exception e) {
+              throw new RuntimeException(e);
+            }
             var t = (Terminal) mc.currentScreen;
             t.mouseClicked(t.x + 121, t.y + 10, 0);
             if (!t.chooser || t.signed.size() != 3) throw new AssertionError("vault list");

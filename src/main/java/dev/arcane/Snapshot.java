@@ -9,7 +9,6 @@ final class Snapshot {
   final List<Scan.Box> boxes;
   final List<LootableContainerBlockEntity> parts = new ArrayList<>();
   final Stock stock;
-  final boolean smart;
   private final ServerPlayerEntity owner;
   private final Arcane.State terminal;
   private boolean consumed;
@@ -25,7 +24,6 @@ final class Snapshot {
     owner = player;
     terminal = desk;
     boxes = Scan.find(player, desk);
-    smart = desk.smart && Arcane.rules.classification;
     List<Stock.Group> groups = new ArrayList<>();
     for (var box : boxes)
       if (!box.excluded()
@@ -57,7 +55,6 @@ final class Snapshot {
     return other != null
         && owner == other.owner
         && terminal == other.terminal
-        && smart == other.smart
         && Objects.equals(selected, other.selected)
         && boxes.equals(other.boxes)
         && Arrays.equals(

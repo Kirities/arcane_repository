@@ -10,8 +10,6 @@ class Rules {
       barrels = true,
       trapped = false,
       shulkers = false,
-      smartDefault = false,
-      classification = true,
       protectHotbar = true,
       sound = true,
       debug = false,

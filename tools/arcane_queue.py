@@ -13,7 +13,7 @@ USERS = ('Kirities', 'zli241707-droid')
 
 
 def git(*args, data=None):
-    return subprocess.check_output(['git', *args], input=data, text=True).strip()
+    return subprocess.check_output(['git', *args], input=None if data is None else data.encode('utf8')).decode('utf8').strip()
 
 
 def require(ok, msg):

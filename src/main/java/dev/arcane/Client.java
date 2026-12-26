@@ -56,6 +56,15 @@ public class Client implements ClientModInitializer {
       int rev = b.readInt(), ack = b.readInt();
       boolean open = b.readBoolean(), settings = b.readBoolean();
       if (open && mc.player != null && mc.player.isAlive()) {
+        if (mc.getServer() == null && mc.world != null) {
+          try {
+            net.minecraft.item.ItemGroups.updateDisplayContext(
+                mc.world.getEnabledFeatures(), false, mc.world.getRegistryManager());
+            Stock.captureCreativeOrder();
+          } catch (RuntimeException ex) {
+            Sessions.LOG.warn("Creative ordering unavailable for display", ex);
+          }
+        }
         t = new Terminal(token, settings);
         mc.setScreen(t);
       }
@@ -63,8 +72,8 @@ public class Client implements ClientModInitializer {
       t.loading = true;
       t.rev = rev;
       t.ack = ack;
-      t.smart = b.readBoolean();
-      t.allow = b.readBoolean();
+      b.readBoolean(); // Retired mode bits, retained for wire compatibility.
+      b.readBoolean();
       String message = b.readString();
       if (message.equals("scope")) t.scopeChanged = true;
       else if (!message.isEmpty()) {

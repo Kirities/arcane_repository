@@ -160,7 +160,7 @@ public final class UiTest implements ClientModInitializer {
     switch (stage) {
       case 3 -> {
         require(t.signed.size() == 1 && t.connected == 2 && t.used == 2, "initial contents");
-        t.mouseClicked(x + 203, y + 162, 0);
+        t.mouseClicked(x + 203, y + 154, 0);
         next(4);
       }
       case 4 -> {
@@ -179,7 +179,7 @@ public final class UiTest implements ClientModInitializer {
         next(5);
       }
       case 5 -> {
-        require(t.ack == 2 && t.message.equals("noMerge"), "R response " + t.message);
+        require(t.ack == 2 && t.message.equals("inOrder"), "R response " + t.message);
         t.mouseClicked(x + 121, y + 10, 0);
         require(t.chooser, "signed chooser");
         t.mouseClicked(x + 40, y + 59, 0);
@@ -209,16 +209,11 @@ public final class UiTest implements ClientModInitializer {
         require(
             !t.manual() && t.connected == 2 && t.rows.get(0).item.isOf(Items.IRON_INGOT),
             "return to main");
-        t.mouseClicked(x + 200, y + 138, 0);
-        next(10);
-      }
-      case 10 -> {
-        require(t.smart, "classification toggle");
-        t.mouseClicked(x + 200, y + 161, 0);
+        t.mouseClicked(x + 200, y + 154, 0);
         next(11);
       }
       case 11 -> {
-        require(t.ack == 8 && t.message.equals("inOrder"), "classification result " + t.message);
+        require(t.ack == 7 && t.message.equals("inOrder"), "classification result " + t.message);
         t.close();
         next(12);
         var id = mc.player.getUuid();

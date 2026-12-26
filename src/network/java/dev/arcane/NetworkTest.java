@@ -379,7 +379,7 @@ public class NetworkTest implements FabricGameTest {
       case 32 -> {
         if (synced()) {
           ctx.assertTrue(
-              bots[0].status.equals("manual") && bots[1].status.equals("noMerge"),
+              bots[0].status.equals("manual") && bots[1].status.equals("inOrder"),
               "server sort isolation");
           bots[0].act(Sessions.BULK, 0);
           bots[1].act(Sessions.BULK, 0);
@@ -547,8 +547,8 @@ public class NetworkTest implements FabricGameTest {
           ctx.assertTrue(
               Arrays.stream(bots).filter(b -> b.status.equals("sorted")).count() == 1,
               "single merge");
-          bots[1].act(Sessions.MODE, 0);
-          bots[2].act(Sessions.MODE, 0);
+          bots[1].act(5, 0); // Legacy mode requests must be inert.
+          bots[2].act(5, 0);
           stage(6);
         }
       }

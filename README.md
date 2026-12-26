@@ -1,6 +1,6 @@
 # Arcane Repository
 
-[Download 1.1.5](https://github.com/Kirities/arcane_repository/releases/tag/v1.1.5) · [All releases](https://github.com/Kirities/arcane_repository/releases) · [简体中文](README.zh-CN.md)
+[Download 1.2.0](https://github.com/Kirities/arcane_repository/releases/tag/v1.2.0) · [All releases](https://github.com/Kirities/arcane_repository/releases) · [简体中文](README.zh-CN.md)
 
 Search nearby chests and barrels, move items and organize your storage from one desk. The desk reads and writes the actual containers. Breaking it leaves your stock in those containers.
 
@@ -43,7 +43,9 @@ Keep desks away from quest areas. Opened loot containers may look like ordinary 
 | Change the view | Toggle Totals and Stacks, filter by category or order by name, count, type or ID. Reset clears filters. |
 | Sort the containers | Click Sort or press R outside the search field. This includes items hidden by filters. |
 
-**Merge** combines matching stacks and moves items toward the desk. **Group** also arranges related items together, including mineral forms, tools and color variants. Click the mode button to switch for everyone using that desk. Different NBT data keeps stacks separate. Both modes prefer nearby containers.
+**Sort** and **R** now run one operation. Compatible stacks merge first. Categories keep related families together, using the creative search tab for ordering within categories. Enchantment levels, damage, potion IDs and NBT distinguish variants. Nearby boxes take priority, and signed boxes remain isolated. The old mode button and both configuration switches are retired. Existing desks need no migration.
+
+The comparator draws on [Inventory Profiles Next’s default rules](https://github.com/blackd/Inventory-Profiles/blob/1.10-fixes/platforms/fabric-1.20/src/main/resources/assets/inventoryprofilesnext/config/rules.txt). It runs on the server without an IPN dependency. If the creative index is unavailable, families and registry IDs provide deterministic ordering.
 
 Attach a sign, even a blank one, to reserve a container for manual use. Either half protects a double chest. Open **Signs** and select the name and coordinates to access it. Main storage skips signed containers, including their capacity. Remove the last sign to reconnect. Signs do not block hoppers or direct access.
 
@@ -66,7 +68,6 @@ After first launch, close the game before editing JSON in `config`. Restart to a
 | chests / barrels | true / true | Ordinary chests and barrels |
 | trapped / shulkers | false / false | Trapped chests and placed shulker boxes |
 | skipNamed | true | Skip custom-named containers |
-| smartDefault / classification | false / true | Start new desks in Group mode / allow Group mode |
 | protectHotbar | true | Exclude hotbar slots from Stow |
 | sound / debug | true / false | Page sound / diagnostic logging |
 | refreshTicks | 15 | Refresh every 5–200 ticks while in use |

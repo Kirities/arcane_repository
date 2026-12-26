@@ -1,0 +1,36 @@
+wt120c CREATIVE ORDER PASS [white_wool, black_wool, red_wool]
+wt120c CREATIVE PASS: functional after lectern + search
+wt120c RECIPE PASS: 2x2, 3x3, both orders, reject extra
+wt120c FACING PASS
+wt120c SIGN WORLD PASS variants=44
+wt120c NEAREST PASS both legacy settings, sign isolation, double half, cap
+wt120c 100 DOUBLE CHESTS: mean refresh ms 1.051815 arrange+commit ms 28.519499
+wt120c BUILD SUCCESSFUL in 1m 10s
+n120 SIGNED TCP PASS: both halves isolated, sort/bulk blocked, manual take/put, stale requests
+n120 JOURNAL REJECTION PASS: no physical writes
+n120 TCP FOUR CLIENTS OK checks=61 reconnects=2 rounds=40 keys=11 items=1574
+n120 BUILD SUCCESSFUL in 37s
+ui120 LANGUAGE PASS
+ui120 DESK MODELS PASS
+ui120 CRAFT LIVE PASS: consumed book and chest, received one desk
+ui120 LIVE UI PASS: physical merge, R, signed select, manual take and put, main return, classification, close
+ui120 BUILD SUCCESSFUL in 53s
+pv120c PREVIEW SEARCH AND R PASSED
+pv120c SIGNED UI PASS
+pv120c BUILD SUCCESSFUL in 34s
+final120 StockTest > nearestFirstWithOverflowAndNbt() PASSED
+final120 StockTest > consolidate() PASSED
+final120 StockTest > depositPrefersFamilyButBulkRequiresExactMatch() PASSED
+final120 StockTest > physicalReadbackRejectionRollsBackBothSides() PASSED
+final120 StockTest > unifiedPassOrdersVariantsAndCombinesOnlyExactMatches() PASSED
+final120 StockTest > categoriesAndFamilies() PASSED
+final120 StockTest > virtualTake() PASSED
+final120 StockTest > stress() PASSED
+final120 StockTest > silentRejectionRestoresPriorSlots() PASSED
+final120 StockTest > exactTags() PASSED
+final120 StockTest > protect() PASSED
+final120 StockTest > shulkers() PASSED
+final120 StockTest > rollbackEvenWhenRestoreThrows() PASSED
+final120 StockTest > sameNameOnlyDeepTagDiffers() PASSED
+final120 StockTest > noSpace() PASSED
+final120 BUILD SUCCESSFUL in 21s

@@ -19,6 +19,18 @@ public class WorldTest implements FabricGameTest {
     ItemGroups.updateDisplayContext(w.getEnabledFeatures(), false, w.getRegistryManager());
     var functional = net.minecraft.registry.Registries.ITEM_GROUP.get(ItemGroups.FUNCTIONAL);
     var items = functional.getDisplayStacks().stream().map(ItemStack::getItem).toList();
+    var colors = new java.util.ArrayList<>(java.util.List.of(
+        new ItemStack(Items.BLACK_WOOL), new ItemStack(Items.WHITE_WOOL),
+        new ItemStack(Items.RED_WOOL)));
+    colors.sort(Stock.orderFor(colors));
+    var expectedColors = ItemGroups.getSearchGroup().getDisplayStacks().stream()
+        .map(ItemStack::getItem)
+        .filter(i -> i == Items.WHITE_WOOL || i == Items.BLACK_WOOL || i == Items.RED_WOOL)
+        .distinct().toList();
+    var actualColors = colors.stream().map(ItemStack::getItem).toList();
+    ctx.assertTrue(expectedColors.size() == 3 && expectedColors.equals(actualColors),
+        "creative color order " + expectedColors + " vs " + actualColors);
+    System.out.println("CREATIVE ORDER PASS " + actualColors);
     var deskItem = Arcane.DESK.asItem();
     ctx.assertTrue(
         deskItem != Items.AIR
@@ -79,7 +91,7 @@ public class WorldTest implements FabricGameTest {
           "face placer " + expected);
     }
     desk.excluded.clear();
-    desk.smart = Arcane.rules.smartDefault;
+    desk.smart = false; // A pre-upgrade desk.
     q.setSneaking(false);
     q.setStackInHand(hand, ItemStack.EMPTY);
     System.out.println("FACING PASS");
@@ -138,7 +150,7 @@ public class WorldTest implements FabricGameTest {
           locked.stock.slots.length == 36 && locked.boxes.get(0).signed(),
           "both halves protected by blank sign");
       var merge = old.stock.copy();
-      merge.merge();
+      merge.arrange();
       ctx.assertTrue(!old.commit(p, desk, merge), "late sign blocks plan");
       var sign = (SignBlockEntity) w.getBlockEntity(signPos);
       sign.setText(sign.getFrontText().withMessage(0, net.minecraft.text.Text.literal("卷轴")), true);
@@ -280,8 +292,8 @@ public class WorldTest implements FabricGameTest {
       buried.setStack(8, visibleChest.removeStack(0));
       var moving = new Snapshot(p, auditDesk);
       var sorted = moving.stock.copy();
-      if (classify) sorted.arrange();
-      else sorted.merge();
+      auditDesk.smart = classify;
+      sorted.arrange();
       ctx.assertTrue(moving.commit(p, auditDesk, sorted), "bring back buried stack");
       ctx.assertTrue(
           buried.isEmpty() && ItemStack.areEqual(visibleChest.getStack(0), relic.copyWithCount(59)),
@@ -308,7 +320,7 @@ public class WorldTest implements FabricGameTest {
     } finally {
       Arcane.rules.maxContainers = limit;
     }
-    System.out.println("NEAREST PASS both modes, sign isolation, double half, cap");
+    System.out.println("NEAREST PASS both legacy settings, sign isolation, double half, cap");
     // Exercise all 5,400 real slots, without involving a player's save.
     w.removeBlock(b, false);
     desk.excluded.clear();

@@ -108,7 +108,7 @@ public class Arcane implements ModInitializer {
   }
 
   static class State extends BlockEntity {
-    boolean smart = rules != null && rules.smartDefault;
+    boolean smart = true; // Preserve the legacy save field for downgrades only.
     final Set<Long> excluded = new TreeSet<>();
 
     State(BlockPos p, BlockState s) {

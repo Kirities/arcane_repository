@@ -1,3 +1,12 @@
+# Arcane Repository 1.2.0
+
+- Java 17, Minecraft 1.20.1 Fabric. 15 unit tests passed, including a mixed case with named partial stacks, a plain tool and a damaged enchanted tool. The repeated-sort stress check covers 5,400 slots.
+- With Lithium 0.11.3 the isolated server exercised both legacy desk values, all 44 sign variants, distance, double chests and capacity. Four local TCP clients ran 40 rounds, two reconnects and 61 ledger checks covering 1,574 items and 11 distinct records. A blocked journal write was rejected without moving items.
+- With IPN 1.10.20 the integrated client exercised the actual terminal callbacks, one-step Sort, R, signed transfers, models, locales and crafting. Preview screenshots use mock inventories. No live player world or full Drehmal modpack was used.
+- The Windows queue now sends exact UTF-8 bytes into Git to prevent a carriage return being included in the queue filename. The two-writer temporary-repository test passed.
+
+15 项单元测试、实体仓库、四客户端回环联机及安装 IPN 后的界面测试通过。未在真实玩家存档或完整整合包中测试。
+
 # Arcane Repository 1.1.5
 
 - JDK 17, Minecraft Java 1.20.1, Fabric. The clean release build passed all 14 unit tests.

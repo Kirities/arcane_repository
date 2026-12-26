@@ -26,7 +26,7 @@ final class SortRecord {
     root.putLong("Time", System.currentTimeMillis());
     root.putString("Dimension", p.getServerWorld().getRegistryKey().getValue().toString());
     root.putIntArray("Desk", xyz(desk.getPos()));
-    root.putBoolean("Smart", before.smart);
+    root.putBoolean("Smart", true);
     NbtList changes = new NbtList();
     for (int i = 36; i < plan.slots.length; i++) {
       var old = before.stock.slots[i];

@@ -20,7 +20,7 @@ class Terminal extends Screen {
   int rev, seq, ack, cat, order, offset, x, y, inv, hover = -1, used, connected;
   long until;
   long pendingSince;
-  boolean settings, smart, allow, held, loading = true, detail, desc;
+  boolean settings, held, loading = true, detail, desc;
   int selected = -1;
   boolean chooser, scopeChanged;
   final List<Integer> signed = new ArrayList<>();
@@ -171,15 +171,13 @@ class Terminal extends Screen {
         row.counts.merge(box, s.getCount(), Integer::sum);
       }
     }
-    Map<net.minecraft.item.Item, Stock.SortKey> keys = new IdentityHashMap<>();
     Comparator<Row> cmp =
         switch (order) {
           case 1 -> Comparator.comparingInt(r -> r.count);
-          case 2 -> Comparator.comparing(
-              (Row r) -> keys.computeIfAbsent(r.item.getItem(), Stock.SortKey::of))
-              .thenComparingInt(r -> r.item.getDamage())
-              .thenComparing(r -> Objects.toString(r.item.getNbt(), ""))
-              .thenComparing(Comparator.comparingInt((Row r) -> r.count).reversed());
+          case 2 ->
+              Comparator.comparing(
+                      (Row r) -> r.item, Stock.orderFor(rows.stream().map(r -> r.item).toList()))
+                  .thenComparing(Comparator.comparingInt((Row r) -> r.count).reversed());
           case 3 -> Comparator.comparing(r -> Stock.id(r.item));
           default -> Comparator.comparing(r -> r.item.getName().getString());
         };
@@ -301,8 +299,9 @@ class Terminal extends Screen {
       return true;
     }
     if (a >= 182 && a < 232 && b >= 9 && b < 225) {
-      int n = (int) ((b - 9) / 24);
-      if ((n >= 5 && n <= 7) && !canSort()) return true;
+      int n = (int) ((b - 9) / 27);
+      if ((b - 9) % 27 >= 21) return true;
+      if ((n >= 5 && n <= 6) && !canSort()) return true;
       if (n == 0 && manual()) {
         request(Sessions.SELECT, -1, 0);
         return true;
@@ -330,12 +329,9 @@ class Terminal extends Screen {
           desc = !desc;
           rebuild();
         }
-        case 5 -> {
-          if (allow) request(Sessions.MODE, 0, 0);
-        }
-        case 6 -> request(Sessions.SORT, 0, 0);
-        case 7 -> request(Sessions.BULK, 0, 0);
-        case 8 -> {
+        case 5 -> request(Sessions.SORT, 0, 0);
+        case 6 -> request(Sessions.BULK, 0, 0);
+        case 7 -> {
           cat = 0;
           offset = 0;
           search.setText("");
@@ -414,15 +410,14 @@ class Terminal extends Screen {
       "c" + cat,
       "s" + order,
       desc ? "down" : "up",
-      smart ? "smart" : "merge",
       "sort",
       "bulk",
       "reset"
     };
     int button = -1;
     for (int i = 0; i < labels.length; i++) {
-      int top = y + 9 + i * 24;
-      boolean disabled = chooser || i >= 5 && i <= 7 && !canSort();
+      int top = y + 9 + i * 27;
+      boolean disabled = chooser || i >= 5 && i <= 6 && !canSort();
       boolean over = !disabled && mx >= x + 182 && mx < x + 232 && my >= top && my < top + 21;
       if (over) button = i;
       d.fill(x + 182, top, x + 232, top + 21, over ? TEAL : 0xffaa7841);
@@ -430,10 +425,10 @@ class Terminal extends Screen {
       d.fill(x + 184, top + 2, x + 230, top + 3, over ? 0xff609384 : 0xff684638);
       d.drawCenteredTextWithShadow(
           textRenderer,
-          manual() && i >= 5 && i <= 7 ? (i == 6 ? tr("locked") : "—") : tr(labels[i]),
+          manual() && i >= 5 && i <= 6 ? (i == 5 ? tr("locked") : "—") : tr(labels[i]),
           x + 207,
           top + 6,
-          disabled || i == 5 && !allow ? 0xff888888 : i == 6 ? TEAL : GOLD);
+          disabled ? 0xff888888 : i == 5 ? TEAL : GOLD);
     }
     int thumb = y + 35 + (max() == 0 ? 0 : 96 * offset / max());
     d.fill(x + 173, y + 35, x + 178, y + 143, INK);

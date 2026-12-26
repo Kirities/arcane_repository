@@ -39,16 +39,34 @@ class StockTest {
     assertEquals(6, Stock.category(new ItemStack(Items.CARROT)));
     assertEquals(7, Stock.category(new ItemStack(Items.SPLASH_POTION)));
     Stock s = warehouse(1);
-    var input = List.of(Items.RED_WOOL, Items.DIAMOND_PICKAXE, Items.IRON_SHOVEL,
-        Items.BLUE_WOOL, Items.OAK_STAIRS, Items.STONE_PICKAXE, Items.GOLD_INGOT,
-        Items.IRON_INGOT, Items.DEEPSLATE_IRON_ORE, Items.RAW_IRON);
+    var input =
+        List.of(
+            Items.RED_WOOL,
+            Items.DIAMOND_PICKAXE,
+            Items.IRON_SHOVEL,
+            Items.BLUE_WOOL,
+            Items.OAK_STAIRS,
+            Items.STONE_PICKAXE,
+            Items.GOLD_INGOT,
+            Items.IRON_INGOT,
+            Items.DEEPSLATE_IRON_ORE,
+            Items.RAW_IRON);
     for (int j = 0; j < input.size(); j++) s.slots[36 + j] = new ItemStack(input.get(j));
     var before = s.totals();
     s.arrange();
     assertEquals(before, s.totals());
-    assertEquals(List.of(Items.OAK_STAIRS, Items.BLUE_WOOL, Items.RED_WOOL,
-        Items.GOLD_INGOT, Items.DEEPSLATE_IRON_ORE, Items.IRON_INGOT, Items.RAW_IRON,
-        Items.DIAMOND_PICKAXE, Items.STONE_PICKAXE, Items.IRON_SHOVEL),
+    assertEquals(
+        List.of(
+            Items.OAK_STAIRS,
+            Items.BLUE_WOOL,
+            Items.RED_WOOL,
+            Items.GOLD_INGOT,
+            Items.DEEPSLATE_IRON_ORE,
+            Items.IRON_INGOT,
+            Items.RAW_IRON,
+            Items.DIAMOND_PICKAXE,
+            Items.STONE_PICKAXE,
+            Items.IRON_SHOVEL),
         Arrays.stream(s.slots, 36, 46).map(ItemStack::getItem).toList());
   }
 
@@ -66,13 +84,37 @@ class StockTest {
   }
 
   @Test
+  void unifiedPassOrdersVariantsAndCombinesOnlyExactMatches() {
+    var s = warehouse(2);
+    var relic = iron(40);
+    relic.setCustomName(Text.literal("Relic"));
+    s.slots[90] = relic;
+    s.slots[40] = relic.copyWithCount(18);
+    s.slots[43] = iron(8);
+    var plain = new ItemStack(Items.IRON_PICKAXE);
+    var enchanted = plain.copy();
+    enchanted.addEnchantment(net.minecraft.enchantment.Enchantments.EFFICIENCY, 3);
+    enchanted.setDamage(50);
+    s.slots[36] = plain;
+    s.slots[92] = enchanted;
+    var before = s.totals();
+    s.arrange();
+    assertEquals(before, s.totals());
+    assertEquals(8, s.slots[36].getCount());
+    assertEquals(58, s.slots[37].getCount());
+    assertTrue(s.slots[38].hasEnchantments());
+    assertFalse(s.slots[39].hasEnchantments());
+    assertTrue(s.slots[90].isEmpty());
+  }
+
+  @Test
   void consolidate() {
     Stock s = warehouse(3);
     s.slots[36] = iron(32);
     s.slots[90] = iron(50);
     s.slots[144] = iron(40);
     var totals = s.totals();
-    s.merge();
+    s.arrange();
     assertEquals(totals, s.totals());
     assertEquals(64, s.slots[36].getCount());
     assertEquals(58, s.slots[37].getCount());
@@ -81,27 +123,23 @@ class StockTest {
 
   @Test
   void nearestFirstWithOverflowAndNbt() {
-    for (boolean classify : new boolean[] {false, true}) {
-      Stock s = warehouse(3);
-      for (int j = 0; j < 53; j++) s.slots[36 + j] = iron(64);
-      var named = iron(11);
-      named.setCustomName(Text.literal("Relic"));
-      named.getOrCreateNbt().putLongArray("LoreKey", new long[] {1, 2, 3});
-      s.slots[144] = named;
-      s.slots[145] = new ItemStack(Items.APPLE, 5);
-      var totals = s.totals();
-      if (classify) s.arrange();
-      else s.merge();
-      assertEquals(totals, s.totals());
-      for (int j = 36; j < 90; j++) assertFalse(s.slots[j].isEmpty());
-      assertFalse(s.slots[90].isEmpty());
-      for (int j = 91; j < s.slots.length; j++) assertTrue(s.slots[j].isEmpty());
-      var once = s.copy();
-      if (classify) s.arrange();
-      else s.merge();
-      for (int j = 0; j < s.slots.length; j++)
-        assertTrue(ItemStack.areEqual(s.slots[j], once.slots[j]));
-    }
+    Stock s = warehouse(3);
+    for (int j = 0; j < 53; j++) s.slots[36 + j] = iron(64);
+    var named = iron(11);
+    named.setCustomName(Text.literal("Relic"));
+    named.getOrCreateNbt().putLongArray("LoreKey", new long[] {1, 2, 3});
+    s.slots[144] = named;
+    s.slots[145] = new ItemStack(Items.APPLE, 5);
+    var totals = s.totals();
+    s.arrange();
+    assertEquals(totals, s.totals());
+    for (int j = 36; j < 90; j++) assertFalse(s.slots[j].isEmpty());
+    assertFalse(s.slots[90].isEmpty());
+    for (int j = 91; j < s.slots.length; j++) assertTrue(s.slots[j].isEmpty());
+    var once = s.copy();
+    s.arrange();
+    for (int j = 0; j < s.slots.length; j++)
+      assertTrue(ItemStack.areEqual(s.slots[j], once.slots[j]));
   }
 
   @Test
@@ -149,7 +187,7 @@ class StockTest {
     }
     var totals = s.totals();
     s.arrange();
-    s.merge();
+    s.arrange();
     assertEquals(10, s.totals().size());
     assertEquals(totals, s.totals());
   }
@@ -291,7 +329,7 @@ class StockTest {
       s.slots[36 + i] = item;
     }
     var old = s.totals();
-    s.merge();
+    s.arrange();
     s.arrange();
     assertEquals(2, old.size());
     assertEquals(old, s.totals());

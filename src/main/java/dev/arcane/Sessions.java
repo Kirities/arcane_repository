@@ -21,11 +21,11 @@ final class Sessions {
       PUT = 2,
       BULK = 3,
       SORT = 4,
-      MODE = 5,
       EXCLUDE = 6,
       SELECT = 7;
 
   static void init() {
+    ServerLifecycleEvents.SERVER_STARTED.register(Stock::indexCreative);
     ServerPlayNetworking.registerGlobalReceiver(
         CHANNEL,
         (server, p, h, b, sender) -> {
@@ -163,15 +163,7 @@ final class Sessions {
       return "scope";
     }
     if (before.selected != null && op != TAKE && op != PUT) return "manual";
-    if (op == MODE && Arcane.rules.classification) {
-      desk.smart = !desk.smart;
-      desk.markDirty();
-      return "ok";
-    }
-    if (op == EXCLUDE && i >= 0 && i < before.boxes.size()) {
-      before.boxes.get(i).toggle(desk);
-      return "ok";
-    }
+    if (op == 5) return "changed"; // Retired mode operation from older clients.
     Stock plan = before.stock.copy();
     int moved;
     switch (op) {
@@ -182,8 +174,7 @@ final class Sessions {
         int tick = p.getServer().getTicks();
         if (tick - sortTick < 6) return "wait";
         sortTick = tick;
-        if (before.smart) plan.arrange();
-        else plan.merge();
+        plan.arrange();
         if (plan.groups.isEmpty()) return "noBoxes";
         boolean different = false;
         for (int slot = 36; slot < plan.slots.length; slot++)
@@ -191,7 +182,7 @@ final class Sessions {
             different = true;
             break;
           }
-        if (!different) return before.smart ? "inOrder" : "noMerge";
+        if (!different) return "inOrder";
         moved = 1;
       }
       default -> {
@@ -254,8 +245,8 @@ final class Sessions {
     header.writeInt(last);
     header.writeBoolean(view == null);
     header.writeBoolean(settings);
-    header.writeBoolean(now.smart);
-    header.writeBoolean(Arcane.rules.classification);
+    header.writeBoolean(true); // Legacy header: grouped, cannot switch.
+    header.writeBoolean(false);
     header.writeString(status);
     header.writeBoolean(reset);
     if (reset) {
