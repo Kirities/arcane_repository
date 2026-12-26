@@ -1,6 +1,12 @@
 {
   "schema": 1,
-  "waiting": [],
+  "waiting": [
+    {
+      "id": "4075265b036349e9be256dab6a84e91c",
+      "owner": "Kirities",
+      "queued": "2026-12-26T18:01:35.060209+00:00"
+    }
+  ],
   "closed": [
     "55c862b3ae2b43e88e461a0113763044",
     "9b29a5634b03435a980735b58fc9299d",
