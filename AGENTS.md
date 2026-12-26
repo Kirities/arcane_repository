@@ -43,7 +43,8 @@ documentation-only or workflow-only changes, or when the requester explicitly de
 
 ## Next mod change · 下次修改模组
 
-Before either maintainer changes the mod, read [the ledger redesign](TODO.md#container-ledger-redesign).
+Before either maintainer changes the mod, read both [the staff and icon plan](TODO.md#binding-staff-and-mod-icon)
+and [the ledger redesign](TODO.md#container-ledger-redesign).
 The next Codex editing the mod must implement and test those open items under the same lock.
 Check off verified work only. Record blockers and leave incomplete items open.
 Preserve the verified desk protections below.
@@ -58,7 +59,7 @@ Preserve the verified desk protections below.
   legacy `shulkers`. Test that `shulkers=true`, old saves and client requests cannot
   bypass this rule. Preserve handling of items inside ordinary chests.
 
-双方的 Codex 下次修改模组时，先读[容器名册改版方案](TODO.md#container-ledger-redesign)，
+双方的 Codex 下次修改模组时，先读[法杖与图标方案](TODO.md#binding-staff-and-mod-icon)和[容器名册改版方案](TODO.md#container-ledger-redesign)，
 在同一开发锁内一并实现和测试。验证后才勾选，受阻留空并说明。保留下列已验证的保护规则。
 
 - 服务端校验开关并写入各台方块实体的世界存档。同台共享，不按玩家、客户端或全服保存。

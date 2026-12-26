@@ -1,5 +1,17 @@
 # Next mod update
 
+## Binding staff and mod icon
+
+Versions 1.3.0 and 1.3.1 use the vanilla feather sprite and ship without a Fabric icon. Use original pixel art for both tasks. Match the desk's dark wood, antique gold and jade palette, with the same bright teal diamond on both designs.
+
+- [ ] **Binding Quill appearance.** Draw a short diagonal staff with a dark walnut shaft, gold grip bands and two feather-shaped gold prongs holding a teal crystal. Keep a clean silhouette at 16×16. Use a transparent 32×32 sprite at `assets/arcane_repository/textures/item/binding_quill.png` and update `models/item/binding_quill.json` to use `minecraft:item/handheld` and `arcane_repository:item/binding_quill`. Keep the display name, registry ID, recipe, old stacks, links and controls intact. Check the hotbar, inventory, dropped item and both hands in first and third person. Verify the crystal remains distinct under glint and an existing quill still binds and unbinds.
+- [ ] **Mod list icon.** Draw a gold-edged open book on a deep plum tile with a large jade diamond clasp. Avoid lettering and fine lines. Keep the motif inside rounded corners. Export a square 128×128 PNG with crisp pixel edges to `src/main/resources/assets/arcane_repository/icon.png`. Set the top-level `icon` in `fabric.mod.json` to `assets/arcane_repository/icon.png`. Inspect the built JAR for exact paths and valid images. Check light and dark backgrounds at 16 and 32 px, Fabric Mod Menu and the reported launcher if available. Refresh the listing and distinguish embedded metadata from cached or online artwork. Record unverified launchers and include screenshots before checking off tested work.
+
+### 中文方案 · 法杖外观与模组图标
+
+1. **典藏之羽**改为原创短法杖。深胡桃木杖身配金箍，杖头用两片金羽托起青玉菱晶，保留羽毛意象。用透明像素贴图和手持模型，保留名称、注册 ID、配方、旧物品、绑定和操作。检查快捷栏小图、背包、掉落、第一和第三人称左右手、附魔光效及旧物品绑定与解绑。
+2. **模组图标**用深紫底、金边展开书和醒目的青玉菱形书扣，与杖头呼应。小尺寸不加字，留出圆角裁切空间。按上方路径打包并在 Fabric 元数据声明。核对正式 JAR、明暗背景小图和 Mod Menu。条件允许时在反馈所用启动器刷新验证，区分本地图标、缓存与在线图源。附截图并写明未验证的环境，验证后再勾选。
+
 ## Container ledger redesign
 
 - [ ] Replace coordinate rows with a scrollable list and a separate detail view. Keep the inventory accessible and the existing smooth scrollbar. Use the full row for a container icon, a human name, relative location and a clearly labelled Locate button. Show a second line or fewer rows when space is tight. Use a sign label first, otherwise the localized type (single chest, double chest, barrel or trapped chest). Show paused and manual-only states in words.
