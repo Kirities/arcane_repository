@@ -17,6 +17,11 @@ final class Scan {
       boolean excluded,
       String label,
       int rights) {
+    int type() {
+      if (first instanceof BarrelBlockEntity) return 2;
+      return first instanceof TrappedChestBlockEntity ? 4 : 1;
+    }
+
     BlockPos last() {
       return second == null ? pos() : second.getPos();
     }
@@ -92,7 +97,7 @@ final class Scan {
                   line.substring(
                       0,
                       line.offsetByCodePoints(
-                          0, Math.min(24, line.codePointCount(0, line.length())))));
+                          0, Math.min(256, line.codePointCount(0, line.length())))));
           }
       }
     }

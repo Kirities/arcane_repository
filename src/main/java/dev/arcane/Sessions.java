@@ -12,7 +12,7 @@ import org.slf4j.*;
 
 final class Sessions {
   static final net.minecraft.util.Identifier CHANNEL =
-      new net.minecraft.util.Identifier("arcane_repository", "vault_v3");
+      new net.minecraft.util.Identifier("arcane_repository", "vault_v4");
   Scan.Box selected;
   static final Logger LOG = LoggerFactory.getLogger("arcane_repository");
   static final Map<ServerPlayerEntity, Sessions> active = new HashMap<>();
@@ -27,7 +27,8 @@ final class Sessions {
       RIGHTS = 9,
       UNLINK = 10,
       CONFIRM = 11,
-      AUTO = 12;
+      AUTO = 12,
+      LOCATE = 13;
 
   static void init() {
     ServerLifecycleEvents.SERVER_STARTED.register(Stock::indexCreative);
@@ -53,7 +54,7 @@ final class Sessions {
                   active.remove(p);
                   return;
                 }
-                if (op < TAKE || op > AUTO || seq <= 0 || seq != session.last + 1) return;
+                if (op < TAKE || op > LOCATE || seq <= 0 || seq != session.last + 1) return;
                 session.last = seq;
                 session.update(rev, op, index, arg);
               });
@@ -155,7 +156,7 @@ final class Sessions {
       } else if (!changed) return;
       send(now, status);
       view = now;
-      if (op == EXCLUDE || op >= TYPE) refresh(desk, this);
+      if (op == EXCLUDE || (op >= TYPE && op <= AUTO)) refresh(desk, this);
     } catch (RuntimeException ex) {
       LOG.error("Terminal session stopped at {}", desk.getPos(), ex);
       stop();
@@ -194,9 +195,12 @@ final class Sessions {
       desk.markDirty();
       return "ok";
     }
-    if (op == EXCLUDE || op == RIGHTS || op == UNLINK) {
-      if (i < 0 || i >= before.boxes.size()) return "changed";
-      var box = before.boxes.get(i);
+    if (op == EXCLUDE || op == RIGHTS || op == UNLINK || op == LOCATE) {
+      int row = ledgerIds.indexOf(i);
+      if (row < 0 || view == null || !before.boxes.equals(view.boxes)) return "changed";
+      var box = before.boxes.get(row);
+      if (op == LOCATE) return "located";
+      if (op == RIGHTS && arg == 3 && box.signed()) return "manual";
       if (op == EXCLUDE) box.toggle(desk);
       else if (op == UNLINK) Quill.unlink(desk, box);
       else if (arg >= 0 && arg < 4) Links.of(p.getServerWorld()).toggle(desk, box, 1 << arg);
@@ -274,6 +278,27 @@ final class Sessions {
     return b;
   }
 
+  // Handles are valid only within this session, at the same row and for the
+  // very same block entities. Never recycle one after removal or replacement.
+  private List<Integer> ledgerIds = List.of();
+  private int serial;
+
+  private void updateIds(List<Scan.Box> boxes) {
+    List<Integer> next = new ArrayList<>();
+    for (int i = 0; i < boxes.size(); i++) {
+      var b = boxes.get(i);
+      var old = i < ledgerIds.size() ? view.boxes.get(i) : null;
+      boolean same =
+          old != null
+              && b.first() == old.first()
+              && b.second() == old.second()
+              && Objects.equals(b.label(), old.label());
+      if (!same) serial = Math.incrementExact(serial);
+      next.add(same ? ledgerIds.get(i) : serial);
+    }
+    ledgerIds = next;
+  }
+
   void send(Snapshot now, String status) {
     boolean reset =
         view == null
@@ -292,7 +317,12 @@ final class Sessions {
       header.writeInt(now.stock.slots.length);
       header.writeInt(now.boxes.size());
       header.writeInt(now.selected == null ? -1 : now.boxes.indexOf(now.selected));
+      updateIds(now.boxes);
+      header.writeBlockPos(desk.getPos());
+      int row = 0;
       for (var box : now.boxes) {
+        header.writeInt(ledgerIds.get(row++));
+        header.writeByte(box.type());
         header.writeBlockPos(box.pos());
         header.writeInt(box.size());
         header.writeBoolean(box.excluded());

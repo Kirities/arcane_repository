@@ -11,6 +11,14 @@ import net.minecraft.util.math.BlockPos;
 public class Preview implements ClientModInitializer {
   int ticks;
 
+  void shot(net.minecraft.client.MinecraftClient mc, String name) {
+    try (var image = ScreenshotRecorder.takeScreenshot(mc.getFramebuffer())) {
+      image.writeTo(Path.of(name + "-" + mc.getLanguageManager().getLanguage() + ".png"));
+    } catch (Exception e) {
+      throw new RuntimeException(e);
+    }
+  }
+
   public void onInitializeClient() {
     ClientTickEvents.END_CLIENT_TICK.register(
         mc -> {
@@ -112,7 +120,12 @@ public class Preview implements ClientModInitializer {
             t.keyPressed(82, 19, 0);
             t.charTyped('r', 0);
             if (t.seq != 0 || !t.query.equals("r")) throw new AssertionError("search R");
-            for (String q : List.of("铁锭", "iron ingot", "minecraft:iron_ingot", "@minecraft")) {
+            for (String q :
+                List.of(
+                    Terminal.tr("title").equals("奥术典藏") ? "铁锭" : "iron ingot",
+                    "iron ingot",
+                    "minecraft:iron_ingot",
+                    "@minecraft")) {
               t.search.setText(q);
               if (t.rows.isEmpty()) throw new AssertionError("search " + q);
             }
@@ -157,6 +170,60 @@ public class Preview implements ClientModInitializer {
             } catch (Exception e) {
               throw new RuntimeException(e);
             }
+            var t = (Terminal) mc.currentScreen;
+            t.boxes.clear();
+            t.selected = -1;
+            t.resetScope();
+            t.settings = true;
+            t.flags = 11;
+            t.desk = new BlockPos(-108, 65, -78);
+            boolean cn = mc.getLanguageManager().getLanguage().equals("zh_cn");
+            String label =
+                cn
+                    ? "北塔图书馆 · 远征归来的珍贵藏品与手稿"
+                    : "North Library · Rare manuscripts from the last expedition";
+            for (int i = 0; i < 18; i++) {
+              BlockPos p = t.desk.add(3 + i / 3, i % 3 - 1, -1);
+              boolean paired = i == 0 || i == 3;
+              t.boxes.add(
+                  new Client.Box(
+                      i + 1,
+                      i == 1 ? 2 : i == 2 ? 4 : 1,
+                      p,
+                      paired ? 54 : 27,
+                      i == 2,
+                      Links.ALL,
+                      paired ? p.south() : p,
+                      i == 0 || i == 1 ? label : null));
+            }
+            t.slots = new ItemStack[36 + 18 * 27];
+            Arrays.fill(t.slots, ItemStack.EMPTY);
+            t.slots[0] = new ItemStack(Arcane.QUILL);
+            t.slots[2] = new ItemStack(Items.BOOK, 5);
+            t.rebuild();
+          }
+          if (ticks == 48) {
+            shot(mc, "Ledger");
+            var t = (Terminal) mc.currentScreen;
+            t.mouseClicked(t.x + 48, t.y + 40, 0);
+            if (!t.ledger.details()) throw new AssertionError();
+          }
+          if (ticks == 56) {
+            shot(mc, "Details");
+            var t = (Terminal) mc.currentScreen;
+            t.mouseClicked(t.x + 180, t.y + 133, 0);
+          }
+          if (ticks == 64) {
+            shot(mc, "Confirm");
+            var t = (Terminal) mc.currentScreen;
+            t.boxes.remove(0);
+            t.ledger.sync();
+            if (t.ledger.details()) throw new AssertionError("removed selection");
+            System.out.println(
+                "LEDGER PREVIEW PASS "
+                    + mc.getLanguageManager().getLanguage()
+                    + " scale "
+                    + mc.getWindow().getScaleFactor());
             mc.scheduleStop();
           }
         });

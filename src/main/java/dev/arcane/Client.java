@@ -38,9 +38,17 @@ public class Client implements ClientModInitializer {
         });
   }
 
-  record Box(BlockPos pos, int size, boolean excluded, int rights, BlockPos last, String label) {
+  record Box(
+      int handle,
+      int type,
+      BlockPos pos,
+      int size,
+      boolean excluded,
+      int rights,
+      BlockPos last,
+      String label) {
     Box(BlockPos pos, int size, boolean excluded, String label) {
-      this(pos, size, excluded, Links.ALL, pos, label);
+      this(pos.hashCode(), 1, pos, size, excluded, Links.ALL, size == 54 ? pos.east() : pos, label);
     }
 
     boolean visible() {
@@ -81,10 +89,13 @@ public class Client implements ClientModInitializer {
       t.loading = true;
       t.rev = rev;
       t.ack = ack;
-      t.flags = b.readUnsignedByte();
+      int flags = b.readUnsignedByte();
+      if (t.flags != flags) t.confirmAuto = 0;
+      t.flags = flags;
       t.legacy = b.readBoolean();
       if (t.legacy) t.settings = true;
       String message = b.readString();
+      t.ledger.reply(message);
       if (message.equals("scope")) t.scopeChanged = true;
       else if (!message.isEmpty()) {
         t.message = message;
@@ -96,9 +107,12 @@ public class Client implements ClientModInitializer {
         t.boxes.clear();
         int n = b.readInt();
         t.selected = b.readInt();
+        t.desk = b.readBlockPos();
         for (int i = 0; i < n; i++)
           t.boxes.add(
               new Box(
+                  b.readInt(),
+                  b.readUnsignedByte(),
                   b.readBlockPos(),
                   b.readInt(),
                   b.readBoolean(),
@@ -115,6 +129,7 @@ public class Client implements ClientModInitializer {
       }
       t.rebuild();
       t.loading = false;
+      t.ledger.sync();
     }
   }
 }

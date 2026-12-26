@@ -17,6 +17,8 @@ class Terminal extends Screen {
   static final Identifier PANEL = new Identifier("arcane_repository", "textures/gui/folio.png");
   static final int GOLD = 0xffefcc86, INK = 0xff201922, TEAL = 0xff92ddcc;
   final long token;
+  net.minecraft.util.math.BlockPos desk = net.minecraft.util.math.BlockPos.ORIGIN;
+  final Ledger ledger = new Ledger(this);
   int rev, seq, ack, cat, order, offset, x, y, inv, hover = -1, used, connected;
   long until;
   long pendingSince;
@@ -192,8 +194,7 @@ class Terminal extends Screen {
 
   int max() {
     return Math.max(
-        0,
-        chooser ? signed.size() + 1 - 6 : settings ? boxes.size() - 6 : (rows.size() + 8) / 9 - 6);
+        0, chooser ? signed.size() + 1 - 6 : settings ? ledger.max() : (rows.size() + 8) / 9 - 6);
   }
 
   void request(int op, int index, int arg) {
@@ -222,6 +223,7 @@ class Terminal extends Screen {
   }
 
   public boolean keyPressed(int key, int scan, int mods) {
+    if (settings && key == GLFW.GLFW_KEY_ESCAPE && ledger.back()) return true;
     if (chooser && key == GLFW.GLFW_KEY_ESCAPE) {
       chooser = false;
       offset = 0;
@@ -256,7 +258,7 @@ class Terminal extends Screen {
   }
 
   private static final int TRACK_TOP = 35, THUMB_HEIGHT = 12, TRAVEL = 108 - THUMB_HEIGHT;
-  private boolean draggingThumb;
+  boolean draggingThumb;
   private double grabOffset, dragPosition;
 
   double thumbPosition() {
@@ -316,7 +318,8 @@ class Terminal extends Screen {
       return true;
     }
     setFocused(null);
-    if (button == 0 && a >= 172 && a <= 180 && b >= TRACK_TOP && b < TRACK_TOP + 108) {
+    int track = settings && !legacy ? Ledger.TRACK : 172;
+    if (button == 0 && a >= track && a <= track + 8 && b >= TRACK_TOP && b < TRACK_TOP + 108) {
       if (max() > 0) {
         double hit = b - TRACK_TOP - thumbPosition();
         grabOffset = hit >= 0 && hit < THUMB_HEIGHT ? hit : THUMB_HEIGHT / 2.0;
@@ -342,27 +345,15 @@ class Terminal extends Screen {
         request(Sessions.SELECT, n / 9 == 0 ? -1 : signed.get(n / 9 - 1), 0);
       return true;
     }
+    if (settings && !legacy) {
+      if (button == 0 && seq == ack) ledger.click((int) Math.floor(a), (int) Math.floor(b));
+      return true;
+    }
     if (a >= 182 && a < 232 && b >= 9 && b < 225) {
       int n = (int) ((b - 9) / 27);
       if ((b - 9) % 27 >= 21) return true;
       if (settings) {
-        if (legacy) {
-          if (n == 0) request(Sessions.CONFIRM, 0, 0);
-          return true;
-        }
-        if (n == 0) {
-          settings = false;
-          offset = 0;
-          confirmAuto = 0;
-        } else if (n <= 4) {
-          if (n == 4 && (flags & 8) == 0 && System.currentTimeMillis() > confirmAuto)
-            confirmAuto = System.currentTimeMillis() + 5000;
-          else {
-            confirmAuto = 0;
-            if (n == 4) request(Sessions.AUTO, 0, (flags & 8) == 0 ? 1 : 0);
-            else request(Sessions.TYPE, n - 1, 0);
-          }
-        }
+        if (n == 0) request(Sessions.CONFIRM, 0, 0);
         return true;
       }
       if ((n >= 5 && n <= 6) && !canSort()) return true;
@@ -404,16 +395,7 @@ class Terminal extends Screen {
       }
     } else {
       int k = cell(a, b), j = bag(a, b);
-      if (settings && k >= 0 && k / 9 < boxes.size()) {
-        int col = k % 9;
-        if (col < 3) {
-          Outlines.locate(boxes.get(k / 9));
-          close();
-        } else if (col == 3) request(Sessions.EXCLUDE, k / 9, 0);
-        else if (col == 8) {
-          if (button == 1) request(Sessions.UNLINK, k / 9, 0);
-        } else request(Sessions.RIGHTS, k / 9, col - 4);
-      } else if (!settings && k >= 0 && k < rows.size())
+      if (!settings && k >= 0 && k < rows.size())
         request(Sessions.TAKE, rows.get(k).slot, (detail ? 1 : 0) + (button == 1 ? 2 : 0));
       else if (!settings && j >= 0) request(Sessions.PUT, j, button);
     }
@@ -424,7 +406,7 @@ class Terminal extends Screen {
     return boxes.isEmpty() && !chooser;
   }
 
-  private void drawEmptyPanel(DrawContext d) {
+  void drawEmptyPanel(DrawContext d) {
     d.fill(x + 9, y + 35, x + 179, y + 143, 0xff966e49);
     d.fill(x + 10, y + 36, x + 178, y + 142, INK);
     var title = textRenderer.wrapLines(Text.literal(tr(legacy ? "upgrade" : "empty")), 156);
@@ -475,6 +457,10 @@ class Terminal extends Screen {
 
   public void render(DrawContext d, int mx, int my, float dt) {
     renderBackground(d);
+    if (settings && !legacy && !loading) {
+      ledger.render(d, mx, my);
+      return;
+    }
     d.drawTexture(PANEL, x, y, 0, 0, 240, 238, 256, 256);
     if (loading) {
       label(d, "...", 112, 112, GOLD);
@@ -502,7 +488,7 @@ class Terminal extends Screen {
     else if (!settings) {
       search.render(d, mx, my, dt);
       if (query.isEmpty() && !search.isFocused()) label(d, tr("search"), 14, 21, 0xff958d80);
-    } else label(d, tr(legacy ? "oldHint" : "hint"), 10, 21, TEAL);
+    } else label(d, tr("oldHint"), 10, 21, TEAL);
     String[] labels = {
       manual() ? "main" : settings ? "back" : "settings",
       detail ? "detail" : "sum",
@@ -513,13 +499,7 @@ class Terminal extends Screen {
       "bulk",
       "reset"
     };
-    if (settings) {
-      labels =
-          legacy
-              ? new String[] {"confirm"}
-              : new String[] {"back", "chest", "barrel", "trap", "auto"};
-      if (!legacy && confirmAuto > System.currentTimeMillis()) labels[4] = "confirm";
-    }
+    if (settings) labels = new String[] {"confirm"};
     int button = -1;
     for (int i = 0; i < labels.length; i++) {
       int top = y + 9 + i * 27;
@@ -529,9 +509,6 @@ class Terminal extends Screen {
       d.fill(x + 182, top, x + 232, top + 21, over ? TEAL : 0xffaa7841);
       d.fill(x + 183, top + 1, x + 231, top + 20, over ? 0xff345752 : 0xff39282b);
       d.fill(x + 184, top + 2, x + 230, top + 3, over ? 0xff609384 : 0xff684638);
-      if (settings && i > 0)
-        d.fill(
-            x + 183, top + 1, x + 186, top + 20, (flags & (1 << (i - 1))) != 0 ? TEAL : 0xffbd6252);
       d.drawCenteredTextWithShadow(
           textRenderer,
           manual() && i >= 5 && i <= 6 ? (i == 5 ? tr("locked") : "—") : tr(labels[i]),
@@ -570,27 +547,6 @@ class Terminal extends Screen {
               top + 4,
               ix == selected ? TEAL : GOLD);
           label(d, coords, 168 - cw, top + 4, 0xffd1bca4);
-        }
-      } else if (settings) {
-        if (k % 9 == 0 && j / 9 < boxes.size()) {
-          var box = boxes.get(j / 9);
-          boolean over = cell(mx - x, my - y) >= 0 && cell(mx - x, my - y) / 9 == j / 9;
-          d.fill(x + 9, y + top, x + 171, y + top + 17, over ? 0xff61493b : INK);
-          String name = box.signed() ? boxName(box) : box.pos().toShortString();
-          label(d, textRenderer.trimToWidth(name, 50), 11, top + 4, box.visible() ? TEAL : GOLD);
-          for (int col = 3; col < 9; col++) {
-            int left = 9 + col * 18;
-            boolean enabled =
-                col == 3 ? !box.excluded() : col < 8 && (box.rights() & (1 << (col - 4))) != 0;
-            d.fill(
-                x + left, y + top, x + left + 17, y + top + 17, enabled ? 0xff26504d : 0xff502e30);
-            d.drawCenteredTextWithShadow(
-                textRenderer,
-                col == 3 ? (enabled ? "+" : "–") : tr("short" + col),
-                x + left + 8,
-                y + top + 4,
-                enabled ? TEAL : 0xffffa78b);
-          }
         }
       } else {
         Row row = j < rows.size() ? rows.get(j) : null;
@@ -641,25 +597,8 @@ class Terminal extends Screen {
           slots[i],
           slots[i].getCount(),
           bagIndex == i);
-    if (settings && cell(mx - x, my - y) >= 0 && cell(mx - x, my - y) / 9 < boxes.size()) {
-      int ix = cell(mx - x, my - y);
-      var box = boxes.get(ix / 9);
-      d.drawTooltip(
-          textRenderer,
-          List.of(
-              Text.literal(box.pos().toShortString() + " · " + box.size()),
-              Text.literal(tr("tip" + Math.max(2, ix % 9))).formatted(Formatting.GRAY)),
-          Optional.empty(),
-          mx,
-          my);
-    } else if (settings && button >= 0) {
-      d.drawTooltip(
-          textRenderer,
-          Text.literal(
-              tr(legacy ? "safe" : button == 0 ? "back" : "type" + button)
-                  + (button == 0 ? "" : tr((flags & (1 << (button - 1))) != 0 ? "yes" : "no"))),
-          mx,
-          my);
+    if (settings && button >= 0) {
+      d.drawTooltip(textRenderer, Text.literal(tr("safe")), mx, my);
     } else if (overTab) d.drawTooltip(textRenderer, Text.literal(tr("tabHint")), mx, my);
     else if (chooser) {
       int n = cell(mx - x, my - y);

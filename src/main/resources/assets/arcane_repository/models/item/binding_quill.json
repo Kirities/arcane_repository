@@ -1,1 +1,42 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/feather"}}
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "arcane_repository:item/binding_quill"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        -0.5,
+        3,
+        -1
+      ],
+      "scale": [
+        0.52,
+        0.52,
+        0.52
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        -0.5,
+        3,
+        -1
+      ],
+      "scale": [
+        0.52,
+        0.52,
+        0.52
+      ]
+    }
+  }
+}

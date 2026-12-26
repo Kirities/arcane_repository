@@ -1,6 +1,6 @@
 # Arcane Repository
 
-[Download 1.3.1](dist/arcane_repository-1.3.1.jar) · [Changes](docs/history/Release-1.3.1.md) · [All releases](https://github.com/Kirities/arcane_repository/releases) · [简体中文](README.zh-CN.md)
+[Download 1.4.0](dist/arcane_repository-1.4.0.jar) · [Changes](docs/history/Release-1.4.0.md) · [All releases](https://github.com/Kirities/arcane_repository/releases) · [简体中文](README.zh-CN.md)
 
 Search the containers you link, move items and organize your storage from one desk. The desk reads and writes the actual containers. Breaking it leaves your stock in those containers.
 
@@ -10,7 +10,7 @@ Search the containers you link, move items and organize your storage from one de
 
 1. Close Minecraft and back up the world. For an adventure map, test on a copy first.
 2. Use Minecraft Java 1.20.1, Java 17, [Fabric Loader 0.16.14](https://fabricmc.net/use/installer/) and [Fabric API 0.92.2+1.20.1](https://modrinth.com/mod/fabric-api/version/0.92.2+1.20.1).
-3. Download the same version for everyone. Version 1.3.0 changes the network protocol. Put the JAR and Fabric API in the `mods` folder on the host or dedicated server and every client. Remove older copies. Inventory Profiles Next is optional.
+3. Download the same version for everyone. Version 1.4.0 changes the network protocol. Put the JAR and Fabric API in the `mods` folder on the host or dedicated server and every client. Remove older copies. Inventory Profiles Next is optional.
 
 ## Language in 1.1.5
 
@@ -31,7 +31,7 @@ Craft one ordinary book and one chest in any two slots. In Creative, look after 
 ### Link your first shelf
 
 1. **Leave Auto off** to keep nearby buildings out of your warehouse. A new desk has no links. On an older desk, click **Confirm** to start with an empty list. Existing exclusions remain. This moves no items.
-2. Craft one **Binding Quill** from a feather, ink sac and amethyst shard in any order. Right-click a desk with the quill, then right-click a chest to link it. Click again to unlink. A double chest belongs to one desk as a unit.
+2. Craft one **Binding Quill** (now a short jade staff) from a feather, ink sac and amethyst shard in any order. Right-click a desk with the quill, then right-click a chest to link it. Click again to unlink. A double chest belongs to one desk as a unit.
 3. For a shelf, sneak-right-click two opposite corners. Both halves must fit. Check the cyan preview and count. Sneak-right-click again to confirm or click the desk to cancel. If the selection changes, review it again.
 4. Hold the quill to see outlines. Green means linked, white available, orange owned by another desk and red unavailable. Stow it to hide them. Select the desk again after leaving the area or reconnecting.
 
@@ -39,14 +39,17 @@ Craft one ordinary book and one chest in any two slots. In Creative, look after 
 
 Open **Settings** or sneak-right-click the desk empty-handed. Each desk saves its own choices for all its users. Only ordinary chests start enabled. Enable barrels or trapped chests separately before linking them. Turning a type off suspends access, including signed access, while retaining manual links.
 
-| Ledger control | Effect |
+![Container ledger](docs/images/Ledger-en_us.png)
+
+Each row shows a sign name or container type and its direction from the desk. Hover to see the full label and both XYZ positions. **Locate** closes the screen and highlights both halves for ten seconds. Click the row to edit the settings. Back or Esc restores your place.
+
+| Detail control | Effect |
 | --- | --- |
-| Name or position | Close the screen and highlight the box for ten seconds. Hover for coordinates and slot count. |
-| + / – | Include or exclude the position, including both halves. Exclusions persist across replacement. |
-| V | Show inventory. Hiding suspends every operation. |
-| In / W | Permit deposits and withdrawals separately. |
-| S | Permit cross-box sorting independently of manual transfers. Disable this too to keep items in place. Signs always prevent automatic sorting. |
-| × | Right-click to unlink. No items move. |
+| Include container | Pause or resume this position, including both halves. Exclusions survive replacement. |
+| View contents | Hiding suspends all operations. |
+| Allow deposits / withdrawals | Permit each direction independently. |
+| Allow sorting | Sorting can move items between containers. To prevent removal, turn off withdrawals and sorting. Signed containers always stay manual. |
+| Unlink | Requires confirmation. Items stay in place. |
 
 **Auto** requires a second click within five seconds. It claims eligible unowned boxes in range during scans, including future additions and replacements behind walls. Switching it off releases automatic links. Unlinking in Auto skips that location until you manually link it. Rotation preserves settings. Breaking a desk releases its boxes. Replacing a box or changing its double-chest pairing invalidates the old link.
 

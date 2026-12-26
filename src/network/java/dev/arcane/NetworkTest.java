@@ -32,6 +32,7 @@ public class NetworkTest implements FabricGameTest {
     final ClientConnection link;
     final String name;
     volatile long token;
+    volatile int[] handles;
     volatile int revision, ack;
     int pendingRev, pendingAck;
     ItemStack[] frame;
@@ -102,6 +103,22 @@ public class NetworkTest implements FabricGameTest {
                       if (!msg.isEmpty()) status = msg;
                       if (data.readBoolean()) {
                         frame = new ItemStack[data.readInt()];
+                        int[] ids = new int[data.readInt()];
+                        data.readInt();
+                        data.readBlockPos();
+                        for (int n = 0; n < ids.length; n++) {
+                          ids[n] = data.readInt();
+                          int boxType = data.readUnsignedByte();
+                          if (boxType != 1 && boxType != 2 && boxType != 4)
+                            throw new AssertionError("invalid type");
+                          data.readBlockPos();
+                          data.readInt();
+                          data.readBoolean();
+                          data.readUnsignedByte();
+                          data.readBlockPos();
+                          if (data.readBoolean()) data.readString();
+                        }
+                        handles = ids;
                         Arrays.fill(frame, ItemStack.EMPTY);
                       } else frame = visible.clone();
                     }
@@ -195,7 +212,7 @@ public class NetworkTest implements FabricGameTest {
   Snapshot preSort;
   long retryTick;
   long oldToken;
-  int oldRev;
+  int oldRev, stale;
   Snapshot orphan;
   ServerPlayerEntity departed;
   Map<NbtCompound, Integer> baseline;
@@ -355,6 +372,75 @@ public class NetworkTest implements FabricGameTest {
             if (!Sessions.active.containsKey(player(i))) bots[i].open(base);
           }
         if (Arrays.stream(bots).allMatch(b -> b.revision > 0)) {
+          stale = bots[1].handles[1];
+          bots[1].act(Sessions.LOCATE, stale);
+          stage(50);
+        }
+      }
+      case 50 -> {
+        if (synced()) {
+          ctx.assertTrue("located".equals(bots[1].status), "locate double chest");
+          verify();
+          w.setBlockState(base.up(), Blocks.BARREL.getDefaultState());
+          stage(51);
+        }
+      }
+      case 51 -> {
+        if (synced()) {
+          ctx.assertTrue(bots[1].handles.length == 3 && bots[1].handles[2] != stale, "moved row");
+          bots[1].act(Sessions.UNLINK, stale);
+          stage(52);
+        }
+      }
+      case 52 -> {
+        if (synced()) {
+          ctx.assertTrue(
+              "changed".equals(bots[1].status) && bots[1].handles.length == 3,
+              "reject stale unlink");
+          stale = bots[1].handles[1];
+          w.removeBlock(base.up(), false);
+          w.setBlockState(base.up(), Blocks.BARREL.getDefaultState());
+          stage(53);
+        }
+      }
+      case 53 -> {
+        if (synced()) {
+          ctx.assertTrue(bots[1].handles[1] != stale, "same-position replacement");
+          bots[1].act(Sessions.RIGHTS, stale);
+          stage(54);
+        }
+      }
+      case 54 -> {
+        if (synced()) {
+          ctx.assertTrue("changed".equals(bots[1].status), "reject stale rights");
+          bots[0].act(Sessions.RIGHTS, bots[0].handles[1]);
+          stage(55);
+        }
+      }
+      case 55 -> {
+        if (synced()) {
+          ctx.assertTrue(
+              Arrays.stream(bots).allMatch(b -> b.visible.length == 117 && b.handles.length == 3),
+              "shared pause");
+          stale = bots[1].handles[1];
+          w.removeBlock(base.up(), false);
+          stage(56);
+        }
+      }
+      case 56 -> {
+        if (synced()) {
+          bots[1].act(Sessions.LOCATE, stale);
+          stage(57);
+        }
+      }
+      case 57 -> {
+        if (synced()) {
+          ctx.assertTrue(
+              "changed".equals(bots[1].status) && bots[1].handles.length == 2,
+              "reject removed locate");
+          verify();
+          System.out.println(
+              "LEDGER TCP PASS: locate, reorder, replace, pause, remove, stale handles");
           oldRev = bots[1].revision;
           bots[0].act(Sessions.TYPE, 1);
           stage(41);

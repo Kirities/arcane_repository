@@ -1,3 +1,15 @@
+# Arcane Repository 1.4.0
+
+Fabric 1.20.1, Java 17, isolated worlds. See [the extracted test results](evidence/1.4.0.log). No player save or live game installation was used.
+
+- 16 unit tests passed. The world suite exercised 44 sign variants, double chests, near-first sorting, legacy settings and 18 permanently denied container types.
+- Four local TCP clients shared one desk. The server rejected old handles after a row moved, a barrel was replaced at the same position and a visible container was removed. A viewer paused access for everyone at that desk. The second desk stayed independent. 40 rounds, 2 reconnects and 64 item/NBT conservation checks covered 1,574 items. The intentional journal failure did not write inventory.
+- The integrated client tested the 16-row scrollbar, back position, unlink cancellation, type and view changes, Locate, transfers, R, crafting and a world restart. It decoded the existing quill ID from old-format NBT and bound and unbound a barrel. The original recipe and registration are unchanged.
+- The preview uses 18 display fixtures with duplicates, long labels, vertical offsets, negative coordinates and double chests. [Before 1.3.1](docs/images/LedgerBefore.png) · Scale 1 English [list](docs/images/Ledger-en_us.png), [details](docs/images/Details-en_us.png), [confirmation](docs/images/Confirm-en_us.png) · Scale 2 Chinese [list](docs/images/Ledger-zh_cn.png), [details](docs/images/Details-zh_cn.png), [confirmation](docs/images/Confirm-zh_cn.png).
+- Checked [16/32 px art](docs/images/PixelArt.png), [first person, hotbar and dropped item](docs/images/Hands.png), [third person](docs/images/Third.png), [inventory and glint](docs/images/Inventory.png) and [Mod Menu 7.2.2](docs/images/ModMenu.png) in a fresh client launch. The JAR contains the 128×128 Fabric icon, transparent 32×32 sprite and handheld model. The embedded icon cannot override launcher caches or online art. PCL and a full modpack remain unverified.
+
+在独立世界完成单元测试、实体容器、四客户端联机和界面回归。用 18 行模拟名册检查中英文排版，实际联机验证重排、同坐标拆换和实时移除时拒绝旧操作。64 次核对物品和 NBT 均一致。已验证 Mod Menu，未测试 PCL 的缓存、在线图源或完整整合包，也未使用玩家存档。
+
 # Arcane Repository 1.3.1
 
 The clean Java 17 build passed 16 unit tests. The isolated Fabric client exercised empty and restored storage, signed transfers and restart. With 16 display rows in the real ledger, screen callbacks verified movement below one row, dragging outside the track, bottom clamping, release, track clicks and wheel scrolling. The Chinese empty-state screenshot was checked separately.

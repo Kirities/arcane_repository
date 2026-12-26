@@ -65,6 +65,17 @@ public final class UiTest implements ClientModInitializer {
     System.out.println("DESK MODELS PASS");
   }
 
+  void capture(MinecraftClient mc, String name) {
+    try (var image =
+        net.minecraft.client.util.ScreenshotRecorder.takeScreenshot(mc.getFramebuffer())) {
+      image.writeTo(java.nio.file.Path.of(name + ".png"));
+    } catch (Exception e) {
+      throw new RuntimeException(e);
+    }
+  }
+
+  boolean menu;
+
   void tick(MinecraftClient mc) {
     ticks++;
     if (stage == 99) return;
@@ -72,6 +83,22 @@ public final class UiTest implements ClientModInitializer {
       throw new AssertionError("UI timeout at stage " + stage + " screen=" + mc.currentScreen);
     if (mc.getOverlay() != null) return;
     if (stage == 0 && mc.currentScreen instanceof TitleScreen) {
+      if (!menu && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("modmenu")) {
+        menu = true;
+        try {
+          mc.setScreen(
+              (net.minecraft.client.gui.screen.Screen)
+                  Class.forName("com.terraformersmc.modmenu.gui.ModsScreen")
+                      .getConstructor(net.minecraft.client.gui.screen.Screen.class)
+                      .newInstance(mc.currentScreen));
+          for (var c : mc.currentScreen.children())
+            if (c instanceof net.minecraft.client.gui.widget.TextFieldWidget f) f.setText("arcane");
+          next(-1);
+          return;
+        } catch (Exception e) {
+          throw new RuntimeException(e);
+        }
+      }
       for (String code : java.util.List.of("zh_cn", "zh_tw", "zh_hk", "lzh", "ja_jp", "fr_fr")) {
         var lang =
             net.minecraft.client.resource.language.TranslationStorage.load(
@@ -104,6 +131,12 @@ public final class UiTest implements ClientModInitializer {
                       .get(RegistryKeys.WORLD_PRESET)
                       .get(WorldPresets.FLAT)
                       .createDimensionsRegistryHolder());
+      return;
+    }
+    if (stage == -1 && ticks - start > 15) {
+      capture(mc, "ModMenu");
+      mc.setScreen(new TitleScreen());
+      next(0);
       return;
     }
     if (stage == 17 && mc.currentScreen instanceof TitleScreen) {
@@ -154,6 +187,49 @@ public final class UiTest implements ClientModInitializer {
           new BlockHitResult(Vec3d.ofCenter(desk), Direction.SOUTH, desk, false));
       return;
     }
+    if (stage == 30 && mc.currentScreen == null) {
+      System.out.println("LEDGER LOCATE PASS");
+      next(12);
+      var id = mc.player.getUuid();
+      server.execute(
+          () -> {
+            var p = server.getPlayerManager().getPlayer(id);
+            var w = p.getServerWorld();
+            if (((BarrelBlockEntity) w.getBlockEntity(desk.west())).getStack(0).getCount() != 64
+                || !((BarrelBlockEntity) w.getBlockEntity(desk.east())).isEmpty()
+                || ((ChestBlockEntity) w.getBlockEntity(desk.north())).getStack(0).getCount() != 7)
+              problem = "physical inventory mismatch";
+            var inventory = p.playerScreenHandler;
+            inventory.getSlot(1).setStack(new ItemStack(Items.BOOK));
+            inventory.getSlot(4).setStack(new ItemStack(Items.CHEST));
+            inventory.onContentChanged(inventory.getSlot(1).inventory);
+            if (!inventory.getSlot(0).getStack().isOf(Arcane.DESK.asItem()))
+              problem = "no result in 2x2";
+            inventory.onSlotClick(0, 0, net.minecraft.screen.slot.SlotActionType.QUICK_MOVE, p);
+            if (p.getInventory().count(Arcane.DESK.asItem()) != 1
+                || inventory.getSlot(1).hasStack()
+                || inventory.getSlot(4).hasStack()) problem = "recipe ingredients or output wrong";
+            else System.out.println("CRAFT LIVE PASS: consumed book and chest, received one desk");
+            var state = (Arcane.State) w.getBlockEntity(desk);
+            var links = Links.of(w);
+            links.clear(desk, true);
+            state.flags = 3;
+            state.markDirty();
+            var target =
+                Scan.candidates(p, state).stream()
+                    .filter(b -> b.pos().equals(desk.west()))
+                    .findFirst()
+                    .orElseThrow();
+            links.bind(state, target, false);
+            links.toggle(state, target, Links.DEPOSIT);
+            w.setBlockState(
+                desk,
+                Arcane.DESK.rotate(
+                    state.getCachedState(), net.minecraft.util.BlockRotation.CLOCKWISE_90));
+            checked = true;
+          });
+      return;
+    }
     if (stage == 12 && !(mc.currentScreen instanceof Terminal) && checked) {
       require(problem == null, problem);
       System.out.println(
@@ -185,7 +261,10 @@ public final class UiTest implements ClientModInitializer {
                         .get(net.minecraft.state.property.Properties.HORIZONTAL_FACING)
                     != Direction.WEST)
               problem = "restart did not preserve manual link and settings";
-            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Arcane.QUILL));
+            var old = new net.minecraft.nbt.NbtCompound();
+            old.putString("id", "arcane_repository:binding_quill");
+            old.putByte("Count", (byte) 1);
+            player.setStackInHand(Hand.MAIN_HAND, ItemStack.fromNbt(old));
             checked = true;
           });
       return;
@@ -224,7 +303,59 @@ public final class UiTest implements ClientModInitializer {
     }
     if (stage == 22 && checked) {
       require(problem == null, problem);
-      System.out.println("QUILL LIVE PASS");
+      next(26);
+      mc.interactionManager.interactBlock(
+          mc.player,
+          Hand.MAIN_HAND,
+          new BlockHitResult(Vec3d.ofCenter(desk.east()), Direction.SOUTH, desk.east(), false));
+      return;
+    }
+    if (stage == 26 && ticks - start > 12) {
+      next(27);
+      checked = false;
+      var id = mc.player.getUuid();
+      server.execute(
+          () -> {
+            var p = server.getPlayerManager().getPlayer(id);
+            var w = p.getServerWorld();
+            if (Scan.find(p, (Arcane.State) w.getBlockEntity(desk)).size() != 1)
+              problem = "unbind failed";
+            var wand = p.getMainHandStack().copy();
+            var enchanted = wand.copy();
+            enchanted.addEnchantment(net.minecraft.enchantment.Enchantments.UNBREAKING, 1);
+            p.setStackInHand(Hand.OFF_HAND, enchanted);
+            p.getInventory().setStack(11, wand.copy());
+            p.getInventory().setStack(12, enchanted.copy());
+            p.teleport(w, p.getX(), p.getY(), p.getZ() + 6, -180, 0);
+            var item =
+                new net.minecraft.entity.ItemEntity(
+                    w, p.getX(), p.getEyeY() - .23, p.getZ() - 1.5, wand);
+            item.setNoGravity(true);
+            item.setVelocity(Vec3d.ZERO);
+            item.setPickupDelay(400);
+            w.spawnEntity(item);
+            checked = true;
+          });
+      return;
+    }
+    if (stage == 27 && checked && ticks - start > 28) {
+      require(problem == null, problem);
+      require(mc.player.getOffHandStack().hasGlint(), "glint");
+      capture(mc, "Hands");
+      mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
+      next(28);
+      return;
+    }
+    if (stage == 28 && ticks - start > 14) {
+      capture(mc, "Third");
+      mc.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
+      mc.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(mc.player));
+      next(29);
+      return;
+    }
+    if (stage == 29 && ticks - start > 10) {
+      capture(mc, "Inventory");
+      System.out.println("QUILL LIVE PASS: old stack bind and unbind, glint");
       next(99);
       mc.scheduleStop();
       return;
@@ -297,102 +428,74 @@ public final class UiTest implements ClientModInitializer {
         // Exercise actual screen input with extra display rows, without touching server storage.
         int real = t.boxes.size();
         while (t.boxes.size() < 16) t.boxes.add(t.boxes.get(0));
-        t.mouseClicked(x + 175, y + 38, 0);
+        t.mouseClicked(x + Ledger.TRACK + 3, y + 38, 0);
         t.mouseDragged(x + 130, y + 39, 0, -45, 1);
         require(t.thumbPosition() == 1 && t.offset == 0, "sub-row drag");
         t.mouseDragged(x + 130, y + 86, 0, 0, 47);
-        require(t.offset == 5, "midpoint outside track");
+        require(t.offset == 6, "midpoint outside track");
         t.mouseReleased(x + 130, y + 180, 0);
-        require(t.offset == 10, "bottom clamp");
-        t.mouseDragged(x + 175, y + 35, 0, 45, -145);
-        require(t.offset == 10, "release ends drag");
-        t.mouseClicked(x + 175, y + 35, 0);
-        t.mouseReleased(x + 175, y + 35, 0);
+        require(t.offset == 12, "bottom clamp");
+        t.mouseClicked(x + 50, y + 40, 0);
+        require(t.ledger.details() && t.offset == 0, "details");
+        t.mouseClicked(x + 177, y + 134, 0);
+        t.keyPressed(GLFW.GLFW_KEY_ESCAPE, 1, 0);
+        require(t.ledger.details() && t.seq == 7, "cancel unlink");
+        t.keyPressed(GLFW.GLFW_KEY_ESCAPE, 1, 0);
+        require(!t.ledger.details() && t.offset == 12, "back restores scroll");
+        t.mouseDragged(x + Ledger.TRACK + 3, y + 35, 0, 45, -145);
+        require(t.offset == 12, "release ends drag");
+        t.mouseClicked(x + Ledger.TRACK + 3, y + 35, 0);
+        t.mouseReleased(x + Ledger.TRACK + 3, y + 35, 0);
         require(t.offset == 0, "track click");
-        t.mouseScrolled(x + 175, y + 35, -1);
+        t.mouseScrolled(x + Ledger.TRACK + 3, y + 35, -1);
         require(t.offset == 1, "wheel");
-        t.mouseScrolled(x + 175, y + 35, 1);
+        t.mouseScrolled(x + Ledger.TRACK + 3, y + 35, 1);
         t.boxes.subList(real, t.boxes.size()).clear();
         System.out.println("SCROLL PASS");
-        t.mouseClicked(x + 200, y + 70, 0);
+        t.mouseClicked(x + 235, y + 70, 0);
         next(13);
       }
       case 13 -> {
         require(t.flags == 9 && t.connected == 0 && t.boxes.size() == 1, "disable barrels");
-        t.mouseClicked(x + 200, y + 45, 0);
+        t.mouseClicked(x + 235, y + 45, 0);
         next(23);
       }
       case 23 -> {
         require(t.showEmptyPanel(), "empty ledger");
-        t.mouseClicked(x + 200, y + 15, 0);
+        t.mouseClicked(x + 235, y + 15, 0);
         next(24);
       }
       case 24 -> {
         require(!t.settings && t.showEmptyPanel() && t.hover == -1, "empty storage panel");
         t.mouseClicked(x + 200, y + 15, 0);
-        t.mouseClicked(x + 200, y + 45, 0);
+        t.mouseClicked(x + 235, y + 45, 0);
         next(25);
       }
       case 25 -> {
         require(!t.showEmptyPanel(), "restore ledger");
-        t.mouseClicked(x + 200, y + 70, 0);
+        t.mouseClicked(x + 235, y + 70, 0);
         next(14);
       }
       case 14 -> {
         require(t.flags == 11 && t.connected == 2, "restore barrels");
         t.mouseClicked(x + 85, y + 40, 0);
+        require(t.ledger.details(), "open detail");
+        t.mouseClicked(x + 40, y + 79, 0);
         next(15);
       }
       case 15 -> {
         require(!t.boxes.get(0).visible(), "pause view");
-        t.mouseClicked(x + 85, y + 40, 0);
+        t.mouseClicked(x + 40, y + 79, 0);
         next(16);
       }
       case 16 -> {
         require(t.boxes.get(0).visible(), "restore view");
         System.out.println("LEDGER UI PASS");
-        t.close();
-        next(12);
-        var id = mc.player.getUuid();
-        server.execute(
-            () -> {
-              var p = server.getPlayerManager().getPlayer(id);
-              var w = p.getServerWorld();
-              if (((BarrelBlockEntity) w.getBlockEntity(desk.west())).getStack(0).getCount() != 64
-                  || !((BarrelBlockEntity) w.getBlockEntity(desk.east())).isEmpty()
-                  || ((ChestBlockEntity) w.getBlockEntity(desk.north())).getStack(0).getCount()
-                      != 7) problem = "physical inventory mismatch";
-              var inventory = p.playerScreenHandler;
-              inventory.getSlot(1).setStack(new ItemStack(Items.BOOK));
-              inventory.getSlot(4).setStack(new ItemStack(Items.CHEST));
-              inventory.onContentChanged(inventory.getSlot(1).inventory);
-              if (!inventory.getSlot(0).getStack().isOf(Arcane.DESK.asItem()))
-                problem = "no result in 2x2";
-              inventory.onSlotClick(0, 0, net.minecraft.screen.slot.SlotActionType.QUICK_MOVE, p);
-              if (p.getInventory().count(Arcane.DESK.asItem()) != 1
-                  || inventory.getSlot(1).hasStack()
-                  || inventory.getSlot(4).hasStack())
-                problem = "recipe ingredients or output wrong";
-              else
-                System.out.println("CRAFT LIVE PASS: consumed book and chest, received one desk");
-              var state = (Arcane.State) w.getBlockEntity(desk);
-              var links = Links.of(w);
-              links.clear(desk, true);
-              state.flags = 3;
-              state.markDirty();
-              var target =
-                  Scan.candidates(p, state).stream()
-                      .filter(b -> b.pos().equals(desk.west()))
-                      .findFirst()
-                      .orElseThrow();
-              links.bind(state, target, false);
-              links.toggle(state, target, Links.DEPOSIT);
-              w.setBlockState(
-                  desk,
-                  Arcane.DESK.rotate(
-                      state.getCachedState(), net.minecraft.util.BlockRotation.CLOCKWISE_90));
-              checked = true;
-            });
+        t.keyPressed(GLFW.GLFW_KEY_ESCAPE, 1, 0);
+        require(!t.ledger.details(), "back before locating");
+        t.mouseClicked(x + 165, y + 45, 0);
+        require(t.seq > t.ack, "locate request");
+        next(30);
       }
     }
   }

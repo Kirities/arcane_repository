@@ -2,7 +2,8 @@
   "schemaVersion": 1, "accessWidener": "arcane.accesswidener",
   "id": "arcane_repository",
   "name": "Arcane Repository",
-  "version": "1.3.1",
+  "version": "1.4.0",
+  "icon": "assets/arcane_repository/icon.png",
   "environment": "*",
   "mixins": ["arcane.mixins.json"],
   "entrypoints": {
