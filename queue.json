@@ -1,24 +1,18 @@
 {
   "schema": 1,
-  "waiting": [
-    {
-      "id": "26eada45cf854babaccb0d23ebd28112",
-      "owner": "Kirities",
-      "queued": "2026-12-26T04:55:06.939611+00:00",
-      "run": "4f777f408ca243c78d2180fdcdbdce54"
-    }
-  ],
+  "waiting": [],
   "closed": [
     "55c862b3ae2b43e88e461a0113763044",
     "9b29a5634b03435a980735b58fc9299d",
     "a0bf5d2bc12e418f867398e7f8bcc6e2",
     "161e52d2fa074780b5dc6971d40be736",
-    "5c9a39785085451b8e71ec38f7295f7e"
+    "5c9a39785085451b8e71ec38f7295f7e",
+    "26eada45cf854babaccb0d23ebd28112"
   ],
   "last_completed": {
-    "id": "5c9a39785085451b8e71ec38f7295f7e",
+    "id": "26eada45cf854babaccb0d23ebd28112",
     "owner": "Kirities",
     "main": "90a6dc178a90774b0d591ebcb00963163fa2c573",
-    "completed": "2026-12-26T04:51:09.420266+00:00"
+    "completed": "2026-12-26T04:56:56.201597+00:00"
   }
 }
