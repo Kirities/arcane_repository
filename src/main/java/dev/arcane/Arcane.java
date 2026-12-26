@@ -29,11 +29,6 @@ public class Arcane implements ModInitializer {
   static final Item QUILL =
       new Item(new Item.Settings().maxCount(1)) {
         @Override
-        public boolean hasGlint(ItemStack stack) {
-          return true;
-        }
-
-        @Override
         public void appendTooltip(
             ItemStack stack,
             World world,

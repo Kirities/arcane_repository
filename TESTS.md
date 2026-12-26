@@ -1,3 +1,11 @@
+# Arcane Repository 1.5.1
+
+- The isolated Fabric 1.20.1 client loaded an old Binding Quill stack after a world restart, then linked and unlinked a barrel. The plain quill had no glint and the enchanted offhand quill retained it. See the [first-person view](docs/images/QuillFlights.png), [third-person view](docs/images/QuillThird.png) and [inventory](docs/images/QuillInventory.png).
+- Exporting the [new artwork](docs/images/JadeQuill.png) with `tools/quill_texture.sh` reproduced the 128×128 texture byte for byte. Nearest-neighbor samples at 16, 32, 48, 64 and 128 pixels retained the shaft. The Java 17 clean build passed all 19 tests.
+- The client ran in a temporary world without an external resource pack. A pack that supplies its own Binding Quill texture can override the new artwork.
+
+中文客户端在独立测试世界重启后加载旧版典藏之羽，绑定和解绑木桶均成功。普通杖无强制紫光，副手附魔杖保留光效。已检查第一人称、第三人称、背包与五种采样尺寸。Java 17 干净构建通过 19 项测试。未加载第三方资源包，同名贴图可能覆盖新版外观。
+
 # Arcane Repository 1.5.0
 
 The Java 17 clean build passed 19 tests. New cases cover splitting a stack across two destinations, cancelling internal double-chest moves, withdrawals from multiple sources, bulk deposits, NBT-sensitive matching across 60 containers and the 48-model limit. Geometry checks cover a low ceiling, a pillar and a sealed floor.

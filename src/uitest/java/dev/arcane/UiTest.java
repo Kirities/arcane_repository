@@ -342,6 +342,8 @@ public final class UiTest implements ClientModInitializer {
     }
     if (stage == 27 && checked && ticks - start > 28) {
       require(problem == null, problem);
+      require(mc.player.getMainHandStack().isOf(Arcane.QUILL)
+          && !mc.player.getMainHandStack().hasGlint(), "plain quill must show its own colors");
       require(mc.player.getOffHandStack().hasGlint(), "glint");
       capture(mc, "Hands");
       mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
