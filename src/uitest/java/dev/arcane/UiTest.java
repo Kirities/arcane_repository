@@ -294,11 +294,47 @@ public final class UiTest implements ClientModInitializer {
         require(t.ack == 7 && t.message.equals("inOrder"), "classification result " + t.message);
         t.mouseClicked(x + 200, y + 15, 0);
         require(t.settings, "open ledger");
+        // Exercise actual screen input with extra display rows, without touching server storage.
+        int real = t.boxes.size();
+        while (t.boxes.size() < 16) t.boxes.add(t.boxes.get(0));
+        t.mouseClicked(x + 175, y + 38, 0);
+        t.mouseDragged(x + 130, y + 39, 0, -45, 1);
+        require(t.thumbPosition() == 1 && t.offset == 0, "sub-row drag");
+        t.mouseDragged(x + 130, y + 86, 0, 0, 47);
+        require(t.offset == 5, "midpoint outside track");
+        t.mouseReleased(x + 130, y + 180, 0);
+        require(t.offset == 10, "bottom clamp");
+        t.mouseDragged(x + 175, y + 35, 0, 45, -145);
+        require(t.offset == 10, "release ends drag");
+        t.mouseClicked(x + 175, y + 35, 0);
+        t.mouseReleased(x + 175, y + 35, 0);
+        require(t.offset == 0, "track click");
+        t.mouseScrolled(x + 175, y + 35, -1);
+        require(t.offset == 1, "wheel");
+        t.mouseScrolled(x + 175, y + 35, 1);
+        t.boxes.subList(real, t.boxes.size()).clear();
+        System.out.println("SCROLL PASS");
         t.mouseClicked(x + 200, y + 70, 0);
         next(13);
       }
       case 13 -> {
         require(t.flags == 9 && t.connected == 0 && t.boxes.size() == 1, "disable barrels");
+        t.mouseClicked(x + 200, y + 45, 0);
+        next(23);
+      }
+      case 23 -> {
+        require(t.showEmptyPanel(), "empty ledger");
+        t.mouseClicked(x + 200, y + 15, 0);
+        next(24);
+      }
+      case 24 -> {
+        require(!t.settings && t.showEmptyPanel() && t.hover == -1, "empty storage panel");
+        t.mouseClicked(x + 200, y + 15, 0);
+        t.mouseClicked(x + 200, y + 45, 0);
+        next(25);
+      }
+      case 25 -> {
+        require(!t.showEmptyPanel(), "restore ledger");
         t.mouseClicked(x + 200, y + 70, 0);
         next(14);
       }

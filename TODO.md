@@ -1,3 +1,19 @@
+# Next mod update
+
+## Container ledger redesign
+
+- [ ] Replace coordinate rows with a scrollable list and a separate detail view. Keep the inventory accessible and the existing smooth scrollbar. Use the full row for a container icon, a human name, relative location and a clearly labelled Locate button. Show a second line or fewer rows when space is tight. Use a sign label first, otherwise the localized type (single chest, double chest, barrel or trapped chest). Show paused and manual-only states in words.
+- [ ] Describe position from the desk using fixed compass directions and vertical offsets, e.g. **Double chest · 3 east, 1 north · 2 up**. Use the same anchor for both halves. Distinguish identical names without relying on row numbers. Show complete XYZ for both halves on hover and in details. Wrap long text and keep full names accessible. Locate highlights both halves for ten seconds without changing settings.
+- [ ] Clicking a row opens details. Use full labels and explicit on/off states for Include, View contents, Allow deposits, Allow withdrawals and Allow sorting. Explain that hiding pauses all actions and sorting can move items between boxes. Keep signed boxes isolated. Separate Unlink from toggles, ask for confirmation and preserve scroll on return. Never use colour alone.
+- [ ] Use server-provided identities, types and positions. Reject stale selections after reorder, removal or replacement. Preserve desk sharing, permissions and permanent exclusions. No inventory moves from navigation or switches. Test English and Chinese at multiple GUI scales with 16+ boxes, stacked rows, long or duplicate names, negative coordinates, paired boxes, two viewers and live removal. Capture before/after views and record tests before checking off.
+
+## 中文方案 · 下次更新改造容器名册
+
+1. 列表每行用容器图标、名称、相对位置和独立的「定位」按钮。优先用告示牌名称，无名时显示普通单箱、双箱、木桶或陷阱箱。用文字标出暂停或仅手动。空间不足时改两行、减少可见行数，保留背包和拖动滚动条。
+2. 例如「双箱 · 东 3 格，北 1 格 · 上 2 格」。以典藏台为原点，按固定东南西北描述，不随玩家转身改变。双箱统一定位基准，悬停和详情展示两半完整坐标。长名称可换行并可查看全文，同名箱靠位置区分。点击定位高亮两半 10 秒，不改设置。
+3. 点行进入详情，明确显示「接入此容器、查看物品、允许存入、允许取出、允许整理」及开关状态，不能只靠颜色。说明关闭查看会暂停所有操作、整理可能跨箱移动物品。贴牌保护不变。「解除绑定」单独放置并二次确认，返回保留滚动位置。
+4. 服务端提供容器身份、类型和位置，列表重排、拆换后拒绝过期操作。保留同台共享、权限和永久禁用规则，浏览与切换不得搬动物品。用中英文、多种界面缩放、至少 16 个容器测试上下堆叠、重名、长名、负坐标、双箱、多人同步和实时拆箱。提供前后截图和测试记录再勾选。
+
 # Container settings for each desk
 
 Verified in [1.3.0 tests](TESTS.md) · [1.3.0 测试记录](TESTS.md)

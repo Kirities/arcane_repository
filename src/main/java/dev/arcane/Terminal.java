@@ -93,6 +93,7 @@ class Terminal extends Screen {
   }
 
   protected void init() {
+    draggingThumb = false;
     x = (width - 240) / 2;
     y = (height - 238) / 2;
     inv = y + 158;
@@ -186,6 +187,7 @@ class Terminal extends Screen {
         };
     rows.sort(desc ? cmp.reversed() : cmp);
     offset = Math.min(offset, max());
+    if (max() == 0) draggingThumb = false;
   }
 
   int max() {
@@ -253,7 +255,39 @@ class Terminal extends Screen {
     return super.keyReleased(k, scan, mods);
   }
 
+  private static final int TRACK_TOP = 35, THUMB_HEIGHT = 12, TRAVEL = 108 - THUMB_HEIGHT;
+  private boolean draggingThumb;
+  private double grabOffset, dragPosition;
+
+  double thumbPosition() {
+    if (max() == 0) return 0;
+    return draggingThumb ? dragPosition : (double) TRAVEL * offset / max();
+  }
+
+  // Keep the handle under the pointer, but move inventory slots in whole rows.
+  private void scrollTo(double mouseY) {
+    dragPosition = Math.max(0, Math.min(TRAVEL, mouseY - y - TRACK_TOP - grabOffset));
+    offset = (int) Math.round(max() * dragPosition / TRAVEL);
+    hover = -1;
+  }
+
+  @Override
+  public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+    if (!draggingThumb || button != 0) return super.mouseDragged(mx, my, button, dx, dy);
+    scrollTo(my);
+    return true;
+  }
+
+  @Override
+  public boolean mouseReleased(double mx, double my, int button) {
+    if (!draggingThumb || button != 0) return super.mouseReleased(mx, my, button);
+    scrollTo(my);
+    draggingThumb = false;
+    return true;
+  }
+
   public boolean mouseScrolled(double mx, double my, double delta) {
+    if (draggingThumb) return true;
     offset = Math.max(0, Math.min(max(), offset + (delta < 0 ? 1 : -1)));
     return true;
   }
@@ -282,6 +316,15 @@ class Terminal extends Screen {
       return true;
     }
     setFocused(null);
+    if (button == 0 && a >= 172 && a <= 180 && b >= TRACK_TOP && b < TRACK_TOP + 108) {
+      if (max() > 0) {
+        double hit = b - TRACK_TOP - thumbPosition();
+        grabOffset = hit >= 0 && hit < THUMB_HEIGHT ? hit : THUMB_HEIGHT / 2.0;
+        draggingThumb = true;
+        scrollTo(my);
+      }
+      return true;
+    }
     if (Client.organize.matchesMouse(button)) {
       if (canSort()) request(Sessions.SORT, 0, 0);
       return true;
@@ -295,9 +338,7 @@ class Terminal extends Screen {
     }
     if (chooser) {
       int n = cell(a, b);
-      if (a >= 172 && a <= 180 && b >= 35 && b < 143)
-        offset = (int) Math.round(max() * (b - 35) / 108);
-      else if (n >= 0 && n / 9 <= signed.size())
+      if (n >= 0 && n / 9 <= signed.size())
         request(Sessions.SELECT, n / 9 == 0 ? -1 : signed.get(n / 9 - 1), 0);
       return true;
     }
@@ -361,9 +402,7 @@ class Terminal extends Screen {
           rebuild();
         }
       }
-    } else if (a >= 172 && a <= 180 && b >= 35 && b < 143)
-      offset = (int) Math.round(max() * (b - 35) / 108);
-    else {
+    } else {
       int k = cell(a, b), j = bag(a, b);
       if (settings && k >= 0 && k / 9 < boxes.size()) {
         int col = k % 9;
@@ -379,6 +418,35 @@ class Terminal extends Screen {
       else if (!settings && j >= 0) request(Sessions.PUT, j, button);
     }
     return true;
+  }
+
+  boolean showEmptyPanel() {
+    return boxes.isEmpty() && !chooser;
+  }
+
+  private void drawEmptyPanel(DrawContext d) {
+    d.fill(x + 9, y + 35, x + 179, y + 143, 0xff966e49);
+    d.fill(x + 10, y + 36, x + 178, y + 142, INK);
+    var title = textRenderer.wrapLines(Text.literal(tr(legacy ? "upgrade" : "empty")), 156);
+    var recipe = textRenderer.wrapLines(Text.literal(tr(legacy ? "safe" : "craft")), 156);
+    var steps = textRenderer.wrapLines(Text.literal(tr(legacy ? "safe2" : "start")), 156);
+    int lineHeight = textRenderer.fontHeight + 2;
+    int top = y + 89 - ((title.size() + recipe.size() + steps.size()) * lineHeight + 18) / 2;
+    for (var line : title) {
+      d.drawCenteredTextWithShadow(textRenderer, line, x + 94, top, GOLD);
+      top += lineHeight;
+    }
+    d.fill(x + 68, top + 4, x + 120, top + 5, 0xff966e49);
+    top += 12;
+    for (var line : recipe) {
+      d.drawCenteredTextWithShadow(textRenderer, line, x + 94, top, 0xffe1cdb6);
+      top += lineHeight;
+    }
+    top += 6;
+    for (var line : steps) {
+      d.drawCenteredTextWithShadow(textRenderer, line, x + 94, top, TEAL);
+      top += lineHeight;
+    }
   }
 
   void label(DrawContext d, String str, int a, int b, int color) {
@@ -471,13 +539,18 @@ class Terminal extends Screen {
           top + 6,
           disabled ? 0xff888888 : i == 5 ? TEAL : GOLD);
     }
-    int thumb = y + 35 + (max() == 0 ? 0 : 96 * offset / max());
-    d.fill(x + 173, y + 35, x + 178, y + 143, INK);
-    d.fill(x + 173, thumb, x + 178, thumb + 12, GOLD);
-    d.fill(x + 174, thumb + 2, x + 177, thumb + 10, 0xff42746b);
-    hover = settings || chooser ? -1 : cell(mx - x, my - y);
+    boolean empty = showEmptyPanel();
+    if (empty) {
+      drawEmptyPanel(d);
+    } else {
+      int thumb = y + TRACK_TOP + (int) Math.round(thumbPosition());
+      d.fill(x + 173, y + 35, x + 178, y + 143, INK);
+      d.fill(x + 173, thumb, x + 178, thumb + THUMB_HEIGHT, draggingThumb ? TEAL : GOLD);
+      d.fill(x + 174, thumb + 2, x + 177, thumb + 10, 0xff42746b);
+    }
+    hover = draggingThumb || empty || settings || chooser ? -1 : cell(mx - x, my - y);
     int bagIndex = bag(mx - x, my - y);
-    for (int k = 0; k < 54; k++) {
+    for (int k = 0; !empty && k < 54; k++) {
       int j = offset * 9 + k;
       int top = 35 + 18 * (k / 9);
       if (chooser) {
@@ -568,11 +641,6 @@ class Terminal extends Screen {
           slots[i],
           slots[i].getCount(),
           bagIndex == i);
-    if (boxes.isEmpty() && !chooser) {
-      label(d, tr(legacy ? "upgrade" : "empty"), 14, 57, GOLD);
-      label(d, tr(legacy ? "safe" : "craft"), 14, 76, TEAL);
-      label(d, tr(legacy ? "safe2" : "start"), 14, 94, TEAL);
-    }
     if (settings && cell(mx - x, my - y) >= 0 && cell(mx - x, my - y) / 9 < boxes.size()) {
       int ix = cell(mx - x, my - y);
       var box = boxes.get(ix / 9);

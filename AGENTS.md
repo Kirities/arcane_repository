@@ -43,9 +43,10 @@ documentation-only or workflow-only changes, or when the requester explicitly de
 
 ## Next mod change · 下次修改模组
 
-Codex sessions for either maintainer must read [TODO.md](TODO.md) before editing the mod.
-Under the same development lock, implement and test the pending desk controls alongside
-the requested change. Check off only verified work. Leave blocked items open and explain why.
+Before either maintainer changes the mod, read [the ledger redesign](TODO.md#container-ledger-redesign).
+The next Codex editing the mod must implement and test those open items under the same lock.
+Check off verified work only. Record blockers and leave incomplete items open.
+Preserve the verified desk protections below.
 
 - The server validates and saves type switches in each desk block entity's world data.
   All users of that desk share them. Never store them per player, per client or globally.
@@ -57,8 +58,8 @@ the requested change. Check off only verified work. Leave blocked items open and
   legacy `shulkers`. Test that `shulkers=true`, old saves and client requests cannot
   bypass this rule. Preserve handling of items inside ordinary chests.
 
-双方的 Codex 下次改模组前先读 [待办清单](TODO.md)，在同一开发锁内一并实现并测试典藏台设置。
-验证通过才能勾选，受阻项保持未完成并说明原因。
+双方的 Codex 下次修改模组时，先读[容器名册改版方案](TODO.md#container-ledger-redesign)，
+在同一开发锁内一并实现和测试。验证后才勾选，受阻留空并说明。保留下列已验证的保护规则。
 
 - 服务端校验开关并写入各台方块实体的世界存档。同台共享，不按玩家、客户端或全服保存。
   有权玩家修改 A 后刷新所有 A 台用户，拒绝旧请求，B 台设置不变。切换不搬动物品。

@@ -1,6 +1,6 @@
 # Arcane Repository
 
-[Download 1.3.0](dist/arcane_repository-1.3.0.jar) · [Changes](docs/history/Release-1.3.0.md) · [All releases](https://github.com/Kirities/arcane_repository/releases) · [简体中文](README.zh-CN.md)
+[Download 1.3.1](dist/arcane_repository-1.3.1.jar) · [Changes](docs/history/Release-1.3.1.md) · [All releases](https://github.com/Kirities/arcane_repository/releases) · [简体中文](README.zh-CN.md)
 
 Search the containers you link, move items and organize your storage from one desk. The desk reads and writes the actual containers. Breaking it leaves your stock in those containers.
 
@@ -61,6 +61,7 @@ Keep desks away from quest areas. Opened loot containers may look like ordinary 
 | Open or close | Right-click the desk to open. Press Esc or the inventory key to close. |
 | Withdraw | Left-click a stack for up to one stack, right-click for half rounded up, or hover and press 1–9 for a hotbar slot. |
 | Deposit | Left-click a player slot for a stack or right-click for one item. Stow deposits matching items and skips the hotbar by default. |
+| Scroll | Drag the handle, click the track or use the wheel in storage, the ledger and the signed box list. |
 | Search | Enter a name, registry ID or `@mod`. Right-click to clear. Enter or Esc releases focus. |
 | Change the view | Toggle Totals and Stacks, filter by category or order by name, count, type or ID. Reset clears filters. |
 | Sort the containers | Click Sort or press R outside the search field. This includes items hidden by filters. |

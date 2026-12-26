@@ -1,3 +1,9 @@
+# Arcane Repository 1.3.1
+
+The clean Java 17 build passed 16 unit tests. The isolated Fabric client exercised empty and restored storage, signed transfers and restart. With 16 display rows in the real ledger, screen callbacks verified movement below one row, dragging outside the track, bottom clamping, release, track clicks and wheel scrolling. The Chinese empty-state screenshot was checked separately.
+
+干净构建通过 16 项单元测试。隔离客户端验证空仓与恢复、贴牌存取和重启。在真实名册界面补足 16 行显示数据，测试微量拖动、离轨拖动、底部限位、松手停止、点击跳转和滚轮。另已检查中文空仓截图。
+
 # Arcane Repository 1.3.0
 
 All 16 unit tests passed in the clean build. The isolated Java 17 / Fabric 1.20.1 runs used temporary worlds. No player save or full adventure modpack was tested.
