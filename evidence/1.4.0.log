@@ -17,6 +17,7 @@ SIGNED UI PASS
 LEDGER PREVIEW PASS en_us scale 1.0
 LANGUAGE PASS
 DESK MODELS PASS
+ALBUM PASS: two pages, no packets, return to terminal
 SCROLL PASS
 LEDGER UI PASS
 LEDGER LOCATE PASS
@@ -24,3 +25,4 @@ CRAFT LIVE PASS: consumed book and chest, received one desk
 LIVE UI PASS: physical merge, R, signed select, manual take and put, main return, classification, close
 SERVER RESTART PASS
 QUILL LIVE PASS: old stack bind and unbind, glint
+clean build: 16 tests, 0 failures, 0 errors

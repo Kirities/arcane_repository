@@ -98,6 +98,10 @@ After first launch, close the game before editing JSON in `config`. Restart to a
 
 Client preferences in `arcane_repository-client.json` include particles (on), details and descending order (off), and sort order (0 name, 1 count, 2 type, 3 ID).
 
+## Hidden album
+
+Double-click the title at the top left of main storage. Click, press Space or use the arrow keys to turn the page. Esc or right-click returns to the same terminal. Both photos ship with the mod. Viewing the album does not send a storage request.
+
 ## Build and test
 
 Set `JAVA_HOME` to JDK 17. Run `sh gradlew clean build` or `gradlew.bat clean build` on Windows. The mod JAR appears in `build/libs`.

@@ -131,5 +131,7 @@
   "ar.dir2": "北%s",
   "ar.dir3": "南%s",
   "ar.dir4": "下%s",
-  "ar.dir5": "上%s"
+  "ar.dir5": "上%s",
+  "ar.album": "典藏相册   %s / %s",
+  "ar.flip": "点击翻页 · 按 Esc 返回"
 }

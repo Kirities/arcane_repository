@@ -131,5 +131,7 @@
   "ar.dir2": "%s N",
   "ar.dir3": "%s S",
   "ar.dir4": "%s down",
-  "ar.dir5": "%s up"
+  "ar.dir5": "%s up",
+  "ar.album": "Hidden album   %s / %s",
+  "ar.flip": "Click to turn page · Esc to return"
 }

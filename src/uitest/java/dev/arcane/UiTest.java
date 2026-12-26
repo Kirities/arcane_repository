@@ -368,6 +368,25 @@ public final class UiTest implements ClientModInitializer {
     switch (stage) {
       case 3 -> {
         require(t.signed.size() == 1 && t.connected == 2 && t.used == 2, "initial contents");
+        t.mouseClicked(x + 30, y + 10, 0);
+        require(!t.album.open(), "single click");
+        t.mouseClicked(x + 30, y + 10, 0);
+        require(t.album.open(), "album");
+        next(31);
+      }
+      case 31 -> {
+        capture(mc, "Page1");
+        t.keyPressed(GLFW.GLFW_KEY_R, 19, 0);
+        t.keyReleased(GLFW.GLFW_KEY_R, 19, 0);
+        t.mouseClicked(x + 203, y + 154, 0);
+        next(32);
+      }
+      case 32 -> {
+        capture(mc, "Page2");
+        require(t.album.open() && t.seq == 0 && t.used == 2, "album sent inventory action");
+        t.keyPressed(GLFW.GLFW_KEY_ESCAPE, 1, 0);
+        require(!t.album.open() && mc.currentScreen == t, "album back");
+        System.out.println("ALBUM PASS: two pages, no packets, return to terminal");
         t.mouseClicked(x + 203, y + 154, 0);
         next(4);
       }

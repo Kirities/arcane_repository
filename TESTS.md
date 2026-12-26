@@ -8,6 +8,10 @@ Fabric 1.20.1, Java 17, isolated worlds. See [the extracted test results](eviden
 - The preview uses 18 display fixtures with duplicates, long labels, vertical offsets, negative coordinates and double chests. [Before 1.3.1](docs/images/LedgerBefore.png) · Scale 1 English [list](docs/images/Ledger-en_us.png), [details](docs/images/Details-en_us.png), [confirmation](docs/images/Confirm-en_us.png) · Scale 2 Chinese [list](docs/images/Ledger-zh_cn.png), [details](docs/images/Details-zh_cn.png), [confirmation](docs/images/Confirm-zh_cn.png).
 - Checked [16/32 px art](docs/images/PixelArt.png), [first person, hotbar and dropped item](docs/images/Hands.png), [third person](docs/images/Third.png), [inventory and glint](docs/images/Inventory.png) and [Mod Menu 7.2.2](docs/images/ModMenu.png) in a fresh client launch. The JAR contains the 128×128 Fabric icon, transparent 32×32 sprite and handheld model. The embedded icon cannot override launcher caches or online art. PCL and a full modpack remain unverified.
 
+- In a second integrated run, one click left the album closed. A double click opened it. Both photos rendered at their original aspect ratios. Pressing R and clicking over the underlying sort button sent no storage request. Esc restored the terminal and the rest of the live test passed.
+
+相册测试验证双击打开、翻页、拦截整理按键和点击、返回后继续正常存取。已核对两张游戏截图。
+
 在独立世界完成单元测试、实体容器、四客户端联机和界面回归。用 18 行模拟名册检查中英文排版，实际联机验证重排、同坐标拆换和实时移除时拒绝旧操作。64 次核对物品和 NBT 均一致。已验证 Mod Menu，未测试 PCL 的缓存、在线图源或完整整合包，也未使用玩家存档。
 
 # Arcane Repository 1.3.1

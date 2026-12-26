@@ -18,6 +18,7 @@ class Terminal extends Screen {
   static final int GOLD = 0xffefcc86, INK = 0xff201922, TEAL = 0xff92ddcc;
   final long token;
   net.minecraft.util.math.BlockPos desk = net.minecraft.util.math.BlockPos.ORIGIN;
+  final Album album = new Album();
   final Ledger ledger = new Ledger(this);
   int rev, seq, ack, cat, order, offset, x, y, inv, hover = -1, used, connected;
   long until;
@@ -35,7 +36,7 @@ class Terminal extends Screen {
   }
 
   boolean canSort() {
-    return !settings && !chooser && !manual();
+    return !album.open() && !settings && !chooser && !manual();
   }
 
   void resetScope() {
@@ -223,6 +224,10 @@ class Terminal extends Screen {
   }
 
   public boolean keyPressed(int key, int scan, int mods) {
+    if (album.open()) {
+      album.key(key);
+      return true;
+    }
     if (settings && key == GLFW.GLFW_KEY_ESCAPE && ledger.back()) return true;
     if (chooser && key == GLFW.GLFW_KEY_ESCAPE) {
       chooser = false;
@@ -289,7 +294,7 @@ class Terminal extends Screen {
   }
 
   public boolean mouseScrolled(double mx, double my, double delta) {
-    if (draggingThumb) return true;
+    if (album.open() || draggingThumb) return true;
     offset = Math.max(0, Math.min(max(), offset + (delta < 0 ? 1 : -1)));
     return true;
   }
@@ -311,6 +316,20 @@ class Terminal extends Screen {
   public boolean mouseClicked(double mx, double my, int button) {
     double a = mx - x, b = my - y;
     if (loading) return true;
+    if (album.click(
+        !settings
+            && !chooser
+            && !manual()
+            && !draggingThumb
+            && a >= 9
+            && a < 109
+            && b >= 5
+            && b < 17,
+        button)) {
+      setFocused(null);
+      hover = -1;
+      return true;
+    }
     if (!settings && !chooser && search.isMouseOver(mx, my)) {
       setFocused(search);
       search.mouseClicked(mx, my, button);
@@ -457,6 +476,10 @@ class Terminal extends Screen {
 
   public void render(DrawContext d, int mx, int my, float dt) {
     renderBackground(d);
+    if (album.open()) {
+      album.draw(d, width, height);
+      return;
+    }
     if (settings && !legacy && !loading) {
       ledger.render(d, mx, my);
       return;
