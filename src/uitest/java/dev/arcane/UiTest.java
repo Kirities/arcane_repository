@@ -328,10 +328,12 @@ public final class UiTest implements ClientModInitializer {
             p.setStackInHand(Hand.OFF_HAND, enchanted);
             p.getInventory().setStack(11, wand.copy());
             p.getInventory().setStack(12, enchanted.copy());
+            p.getInventory().setStack(10, new ItemStack(Items.STONE_AXE));
+            p.getInventory().setStack(13, new ItemStack(Items.SPYGLASS));
             p.teleport(w, p.getX(), p.getY(), p.getZ() + 6, -180, 0);
             var item =
                 new net.minecraft.entity.ItemEntity(
-                    w, p.getX(), p.getEyeY() - .23, p.getZ() - 1.5, wand);
+                    w, p.getX() + .68, p.getEyeY() - .23, p.getZ() - 1.5, wand);
             item.setNoGravity(true);
             item.setVelocity(Vec3d.ZERO);
             item.setPickupDelay(400);

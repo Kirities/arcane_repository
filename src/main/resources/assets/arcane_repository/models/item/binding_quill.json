@@ -1,28 +1,265 @@
 {
-  "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "arcane_repository:item/binding_quill"
+    "particle": "#quill",
+    "quill": "arcane_repository:item/binding_quill"
   },
   "display": {
     "firstperson_righthand": {
-      "rotation": [0, -78, 24],
-      "translation": [-0.5, 3.6, -1],
-      "scale": [0.59, 0.59, 0.34]
-    },
-    "firstperson_lefthand": {
-      "rotation": [0, 78, -24],
-      "translation": [-0.5, 3.6, -1],
-      "scale": [0.59, 0.59, 0.34]
+      "rotation": [0, -80, -20],
+      "translation": [-0.5, 3.35, -0.75],
+      "scale": [0.55, 0.55, 0.55]
     },
     "thirdperson_righthand": {
-      "rotation": [0, -90, 55],
-      "translation": [0, 4.5, 0.5],
-      "scale": [0.94, 0.94, 0.58]
+      "rotation": [0, -90, 10],
+      "translation": [0, 3.15, 0.5],
+      "scale": [0.88, 0.88, 0.88]
+    },
+    "firstperson_lefthand": {
+      "rotation": [0, 80, 20],
+      "translation": [-0.5, 3.35, -0.75],
+      "scale": [0.55, 0.55, 0.55]
     },
     "thirdperson_lefthand": {
-      "rotation": [0, 90, -55],
-      "translation": [0, 4.5, 0.5],
-      "scale": [0.94, 0.94, 0.58]
+      "rotation": [0, 90, -10],
+      "translation": [0, 3.15, 0.5],
+      "scale": [0.88, 0.88, 0.88]
+    },
+    "gui": {
+      "rotation": [15, -25, -45],
+      "translation": [0.25, 0, 0],
+      "scale": [1.04, 1.04, 1.04]
+    },
+    "ground": {
+      "rotation": [0, 0, -45],
+      "translation": [0, 2, 0],
+      "scale": [0.52, 0.52, 0.52]
+    },
+    "fixed": {
+      "rotation": [0, 180, -45],
+      "translation": [0, 0, 0],
+      "scale": [1, 1, 1]
+    },
+    "head": {
+      "rotation": [0, 0, 0],
+      "translation": [0, 12, 0],
+      "scale": [1, 1, 1]
     }
-  }
+  },
+  "elements": [
+    {
+      "name": "Brass heel",
+      "from": [6.5, 0, 6.5],
+      "to": [9.5, 1.5, 9.5],
+      "faces": {
+        "north": {"uv": [0, 10, 4, 13], "texture": "#quill"},
+        "east": {"uv": [0, 10, 4, 13], "texture": "#quill"},
+        "south": {"uv": [0, 10, 4, 13], "texture": "#quill"},
+        "west": {"uv": [0, 10, 4, 13], "texture": "#quill"},
+        "up": {"uv": [8, 11, 12, 15], "texture": "#quill"},
+        "down": {"uv": [4, 12, 8, 16], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Walnut grip",
+      "from": [6.875, 1.5, 6.875],
+      "to": [9.125, 7, 9.125],
+      "faces": {
+        "north": {"uv": [0, 0, 3, 10], "texture": "#quill"},
+        "east": {"uv": [0, 0, 3, 10], "texture": "#quill"},
+        "south": {"uv": [0, 0, 3, 10], "texture": "#quill"},
+        "west": {"uv": [0, 0, 3, 10], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Wrist ring",
+      "from": [6.75, 2.25, 6.75],
+      "to": [9.25, 3, 9.25],
+      "faces": {
+        "north": {"uv": [3, 6, 7, 8], "texture": "#quill"},
+        "east": {"uv": [3, 6, 7, 8], "texture": "#quill"},
+        "south": {"uv": [3, 6, 7, 8], "texture": "#quill"},
+        "west": {"uv": [3, 6, 7, 8], "texture": "#quill"},
+        "up": {"uv": [8, 11, 12, 15], "texture": "#quill"},
+        "down": {"uv": [4, 12, 8, 16], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Steel neck",
+      "from": [6.625, 7, 6.625],
+      "to": [9.375, 8, 9.375],
+      "faces": {
+        "north": {"uv": [3, 3, 7, 6], "texture": "#quill"},
+        "east": {"uv": [3, 3, 7, 6], "texture": "#quill"},
+        "south": {"uv": [3, 3, 7, 6], "texture": "#quill"},
+        "west": {"uv": [3, 3, 7, 6], "texture": "#quill"},
+        "up": {"uv": [3, 3, 7, 6], "texture": "#quill"},
+        "down": {"uv": [3, 3, 7, 6], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Lower flange",
+      "from": [5.75, 8, 5.75],
+      "to": [10.25, 9.5, 10.25],
+      "faces": {
+        "north": {"uv": [3, 0, 7, 3], "texture": "#quill"},
+        "east": {"uv": [3, 0, 7, 3], "texture": "#quill"},
+        "south": {"uv": [3, 0, 7, 3], "texture": "#quill"},
+        "west": {"uv": [3, 0, 7, 3], "texture": "#quill"},
+        "up": {"uv": [8, 11, 12, 15], "texture": "#quill"},
+        "down": {"uv": [4, 12, 8, 16], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Recessed socket",
+      "from": [6.125, 9.5, 6.125],
+      "to": [9.875, 11.25, 9.875],
+      "faces": {
+        "north": {"uv": [3, 3, 7, 6], "texture": "#quill"},
+        "east": {"uv": [3, 3, 7, 6], "texture": "#quill"},
+        "south": {"uv": [3, 3, 7, 6], "texture": "#quill"},
+        "west": {"uv": [3, 3, 7, 6], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Brass seat",
+      "from": [6, 11.25, 6],
+      "to": [10, 12, 10],
+      "faces": {
+        "north": {"uv": [3, 6, 7, 8], "texture": "#quill"},
+        "east": {"uv": [3, 6, 7, 8], "texture": "#quill"},
+        "south": {"uv": [3, 6, 7, 8], "texture": "#quill"},
+        "west": {"uv": [3, 6, 7, 8], "texture": "#quill"},
+        "up": {"uv": [8, 11, 12, 15], "texture": "#quill"},
+        "down": {"uv": [4, 12, 8, 16], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Jade core",
+      "from": [6.5, 12, 6.5],
+      "to": [9.5, 15, 9.5],
+      "faces": {
+        "north": {"uv": [8, 0, 12, 5], "texture": "#quill"},
+        "east": {"uv": [8, 0, 12, 5], "texture": "#quill"},
+        "south": {"uv": [8, 0, 12, 5], "texture": "#quill"},
+        "west": {"uv": [8, 0, 12, 5], "texture": "#quill"},
+        "up": {"uv": [8, 5, 12, 9], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Cut tip",
+      "from": [7.125, 15, 7.125],
+      "to": [8.875, 16, 8.875],
+      "faces": {
+        "north": {"uv": [8, 0, 11, 2], "texture": "#quill"},
+        "east": {"uv": [8, 0, 11, 2], "texture": "#quill"},
+        "south": {"uv": [8, 0, 11, 2], "texture": "#quill"},
+        "west": {"uv": [8, 0, 11, 2], "texture": "#quill"},
+        "up": {"uv": [8, 0, 10, 2], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Brass cheek",
+      "from": [5.125, 9.5, 6.875],
+      "to": [6.125, 13.25, 9.125],
+      "faces": {
+        "north": {"uv": [12, 9, 14, 16], "texture": "#quill"},
+        "east": {"uv": [12, 9, 14, 16], "texture": "#quill"},
+        "south": {"uv": [12, 9, 14, 16], "texture": "#quill"},
+        "west": {"uv": [12, 9, 14, 16], "texture": "#quill"},
+        "up": {"uv": [8, 11, 12, 15], "texture": "#quill"},
+        "down": {"uv": [4, 12, 8, 16], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Retaining tooth",
+      "from": [5.5, 13.25, 7.25],
+      "to": [6.5, 14.25, 8.75],
+      "faces": {
+        "north": {"uv": [12, 10, 14, 13], "texture": "#quill"},
+        "east": {"uv": [12, 10, 14, 13], "texture": "#quill"},
+        "south": {"uv": [12, 10, 14, 13], "texture": "#quill"},
+        "west": {"uv": [12, 10, 14, 13], "texture": "#quill"},
+        "up": {"uv": [8, 11, 12, 15], "texture": "#quill"},
+        "down": {"uv": [4, 12, 8, 16], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Steel pin",
+      "from": [4.75, 10, 7.375],
+      "to": [5.25, 11.25, 8.625],
+      "faces": {
+        "north": {"uv": [12, 5, 15, 8], "texture": "#quill"},
+        "east": {"uv": [12, 5, 15, 8], "texture": "#quill"},
+        "south": {"uv": [12, 5, 15, 8], "texture": "#quill"},
+        "west": {"uv": [12, 5, 15, 8], "texture": "#quill"},
+        "up": {"uv": [3, 3, 7, 6], "texture": "#quill"},
+        "down": {"uv": [3, 3, 7, 6], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Indicator",
+      "from": [7.125, 9.625, 5.875],
+      "to": [8.875, 11.125, 6.125],
+      "faces": {
+        "north": {"uv": [0, 13, 4, 16], "texture": "#quill"},
+        "east": {"uv": [0, 13, 4, 16], "texture": "#quill"},
+        "south": {"uv": [0, 13, 4, 16], "texture": "#quill"},
+        "west": {"uv": [0, 13, 4, 16], "texture": "#quill"},
+        "up": {"uv": [3, 3, 7, 6], "texture": "#quill"},
+        "down": {"uv": [3, 3, 7, 6], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Brass cheek",
+      "from": [9.875, 9.5, 6.875],
+      "to": [10.875, 13.25, 9.125],
+      "faces": {
+        "north": {"uv": [12, 9, 14, 16], "texture": "#quill"},
+        "east": {"uv": [12, 9, 14, 16], "texture": "#quill"},
+        "south": {"uv": [12, 9, 14, 16], "texture": "#quill"},
+        "west": {"uv": [12, 9, 14, 16], "texture": "#quill"},
+        "up": {"uv": [8, 11, 12, 15], "texture": "#quill"},
+        "down": {"uv": [4, 12, 8, 16], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Retaining tooth",
+      "from": [9.5, 13.25, 7.25],
+      "to": [10.5, 14.25, 8.75],
+      "faces": {
+        "north": {"uv": [12, 10, 14, 13], "texture": "#quill"},
+        "east": {"uv": [12, 10, 14, 13], "texture": "#quill"},
+        "south": {"uv": [12, 10, 14, 13], "texture": "#quill"},
+        "west": {"uv": [12, 10, 14, 13], "texture": "#quill"},
+        "up": {"uv": [8, 11, 12, 15], "texture": "#quill"},
+        "down": {"uv": [4, 12, 8, 16], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Steel pin",
+      "from": [10.75, 10, 7.375],
+      "to": [11.25, 11.25, 8.625],
+      "faces": {
+        "north": {"uv": [12, 5, 15, 8], "texture": "#quill"},
+        "east": {"uv": [12, 5, 15, 8], "texture": "#quill"},
+        "south": {"uv": [12, 5, 15, 8], "texture": "#quill"},
+        "west": {"uv": [12, 5, 15, 8], "texture": "#quill"},
+        "up": {"uv": [3, 3, 7, 6], "texture": "#quill"},
+        "down": {"uv": [3, 3, 7, 6], "texture": "#quill"}
+      }
+    },
+    {
+      "name": "Indicator",
+      "from": [7.125, 9.625, 9.875],
+      "to": [8.875, 11.125, 10.125],
+      "faces": {
+        "north": {"uv": [0, 13, 4, 16], "texture": "#quill"},
+        "east": {"uv": [0, 13, 4, 16], "texture": "#quill"},
+        "south": {"uv": [0, 13, 4, 16], "texture": "#quill"},
+        "west": {"uv": [0, 13, 4, 16], "texture": "#quill"},
+        "up": {"uv": [3, 3, 7, 6], "texture": "#quill"},
+        "down": {"uv": [3, 3, 7, 6], "texture": "#quill"}
+      }
+    }
+  ]
 }

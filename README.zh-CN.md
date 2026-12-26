@@ -1,20 +1,20 @@
-# 奥术典藏 · Arcane Repository 1.5.1
+# 奥术典藏 · Arcane Repository 1.5.2
 
-[English](README.md) · [下载模组 1.5.1](dist/arcane_repository-1.5.1.jar) · [历次发布](https://github.com/Kirities/arcane_repository/releases) · [独立查找工具](dist/ChestFinder-1.20.1.jar) · [开发记录](docs/WORKLOG.md) · [测试报告](TESTS.md) · [协作规则](AGENTS.md)
+[English](README.md) · [下载模组 1.5.2](dist/arcane_repository-1.5.2.jar) · [历次发布](https://github.com/Kirities/arcane_repository/releases) · [独立查找工具](dist/ChestFinder-1.20.1.jar) · [开发记录](docs/WORKLOG.md) · [测试报告](TESTS.md) · [协作规则](AGENTS.md)
 
 ![奥术典藏台界面](docs/images/GUI.png)
 
 
 面向 Minecraft Java 1.20.1 的 Fabric 仓库终端。典藏台没有自己的物品栏，存取和整理会修改实体容器。旧台的排除坐标仍然有效。
 
-升级时四人退出游戏，先备份存档，再用 1.5.1 替换旧版。客户端和房主或独立服务器均请升级。就近整理与整理记录必须由房主或服务器升级后才能生效。不要同时保留两个版本。使用物品期间不处理仓库操作。
+升级时四人退出游戏，先备份存档，再用 1.5.2 替换旧版。客户端和房主或独立服务器均请升级。就近整理与整理记录必须由房主或服务器升级后才能生效。不要同时保留两个版本。使用物品期间不处理仓库操作。
 
 ## 绑定仓库
 
 主仓、容器名册和贴牌列表都可以拖动滑块、点击轨道或用滚轮翻页。
 
 1. **附近还有别的建筑时，保持自动接入关闭。** 新台从空名单开始，旧台先暂停，点击确认后手动绑定。保留原来的排除记录，确认和开关都不会搬动物品。
-2. 羽毛、墨囊、紫水晶碎片各一个，无序合成**典藏之羽**（[青玉羽杖](docs/images/JadeQuill.png)）。手持右击典藏台，再右击箱子绑定，再点一次解绑。双箱算一个，不能被两台同时占用。
+2. 羽毛、墨囊、紫水晶碎片各一个，无序合成**典藏之羽**（[黄铜青玉短杖](docs/images/BrassQuill.png)）。手持右击典藏台，再右击箱子绑定，再点一次解绑。双箱算一个，不能被两台同时占用。
 3. 批量操作时潜行右击两个对角，双箱两半都要在范围内。核对青色预览和数量，再潜行右击确认。箱子发生变化会重新预览，点击典藏台取消。
 4. 手持时绿色表示已绑定，白色可绑定，橙色被其他台占用，红色不可用。收起法杖后隐藏。离开区域或重新登录后请重新选台。
 
@@ -32,7 +32,7 @@
 
 ## 观看物品飞行
 
-![六个箱子同时整理时的物品飞行效果](docs/images/QuillFlights.png)
+![六个箱子同时整理时的物品飞行效果](docs/images/BrassQuillFlights.png)
 
 存取或整理后，**按住空格**暂时隐藏典藏台界面，松开后回到原来的位置。正在搜索时请先点击输入框外。直接关掉界面也能继续看。
 
@@ -75,7 +75,7 @@
 
 ## 安装与首次使用
 
-1. 先退出游戏，备份完整存档。建议复制 Drehmal 世界，在副本中试用。房主和每位加入者都用 Java 17、[Fabric Loader 0.16.14](https://fabricmc.net/use/installer/)、[Fabric API 0.92.2+1.20.1](https://modrinth.com/mod/fabric-api/version/0.92.2+1.20.1)。把 API 和 arcane_repository-1.5.1.jar 放入各自实例的 mods 目录。无需 IPN。
+1. 先退出游戏，备份完整存档。建议复制 Drehmal 世界，在副本中试用。房主和每位加入者都用 Java 17、[Fabric Loader 0.16.14](https://fabricmc.net/use/installer/)、[Fabric API 0.92.2+1.20.1](https://modrinth.com/mod/fabric-api/version/0.92.2+1.20.1)。把 API 和 arcane_repository-1.5.2.jar 放入各自实例的 mods 目录。无需 IPN。
 2. 先在远离任务机关的独立仓库试放。放置本身不会重排物品。按住 Shift 右键查看接入名单。核对名称和方位，点击容器行进入详情，切换接入和排除。双箱一起排除。排除按位置保留，拆箱重放仍生效。不同终端独立设置，重放终端会清除该台的设置。
 3. 普通右键打开。先放少量普通材料，存取后去实体箱核对。房主照常对局域网开放，其他人加入时需使用相同模组版本。生存、创造模式可用，旁观和禁止修改世界的冒险模式禁用。八格外自动关闭。
 4. 退出使用时按 Esc 或背包键。拆台掉落自身，创造模式按原版规则。卸载前先拆除各台并备份，箱内物品仍在原位置。卸载其他物品模组造成的缺失不在保护范围内。

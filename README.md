@@ -1,6 +1,6 @@
 # Arcane Repository
 
-[Download 1.5.1](dist/arcane_repository-1.5.1.jar) · [Changes](docs/history/Release-1.5.1.md) · [All releases](https://github.com/Kirities/arcane_repository/releases) · [简体中文](README.zh-CN.md)
+[Download 1.5.2](dist/arcane_repository-1.5.2.jar) · [Changes](docs/history/Release-1.5.2.md) · [All releases](https://github.com/Kirities/arcane_repository/releases) · [简体中文](README.zh-CN.md)
 
 Search the containers you link, move items and organize your storage from one desk. The desk reads and writes the actual containers. Breaking it leaves your stock in those containers.
 
@@ -31,7 +31,7 @@ Craft one ordinary book and one chest in any two slots. In Creative, look after 
 ### Link your first shelf
 
 1. **Leave Auto off** to keep nearby buildings out of your warehouse. A new desk has no links. On an older desk, click **Confirm** to start with an empty list. Existing exclusions remain. This moves no items.
-2. Craft one **Binding Quill** (a slender [jade feather wand](docs/images/JadeQuill.png)) from a feather, ink sac and amethyst shard in any order. Right-click a desk with the quill, then right-click a chest to link it. Click again to unlink. A double chest belongs to one desk as a unit.
+2. Craft one **Binding Quill** (a short [brass and jade wand](docs/images/BrassQuill.png)) from a feather, ink sac and amethyst shard in any order. Right-click a desk with the quill, then right-click a chest to link it. Click again to unlink. A double chest belongs to one desk as a unit.
 3. For a shelf, sneak-right-click two opposite corners. Both halves must fit. Check the cyan preview and count. Sneak-right-click again to confirm or click the desk to cancel. If the selection changes, review it again.
 4. Hold the quill to see outlines. Green means linked, white available, orange owned by another desk and red unavailable. Stow it to hide them. Select the desk again after leaving the area or reconnecting.
 
@@ -77,7 +77,7 @@ Attach a sign, even a blank one, to reserve a container for manual use. Either h
 
 ### Watching transfers
 
-![Twelve items flying from six chests during a sort](docs/images/QuillFlights.png)
+![Twelve items flying from six chests during a sort](docs/images/BrassQuillFlights.png)
 
 Hold **Space** after a transfer or sort to see the world through the desk menu. Release to resume at the same scroll position. Click outside the search field first if you were typing. You can also close the desk while items are in flight.
 

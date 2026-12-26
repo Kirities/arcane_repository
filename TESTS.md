@@ -1,3 +1,11 @@
+# Arcane Repository 1.5.2
+
+- [Both hands and dropped item](docs/images/BrassQuill.png) · [Third person](docs/images/BrassQuillThird.png) · [Inventory beside a stone axe and a spyglass](docs/images/BrassQuillInventory.png) · [Sorting](docs/images/BrassQuillFlights.png)
+- Exported the 16×16 texture with `tools/quill_texture.sh` and compared it byte for byte with the packaged texture. Checked that all 17 cuboids connect and each face samples inside the atlas.
+- In a fresh Fabric 1.20.1 test world, the Chinese client loaded an old quill stack after a restart, linked and unlinked a barrel, and checked plain and enchanted glint behavior. The Java 17 clean build passed 19 unit tests. External resource packs were not loaded.
+
+在独立的中文测试客户端中检查双手、掉落物、第三人称、背包与整理画面。对照石斧和望远镜检查大小。重启后使用旧版典藏之羽绑定和解绑木桶，普通与附魔光效检查通过。17 个模型部件相连，贴图为 16×16，正式构建通过 19 项单元测试。未加载外部资源包。
+
 # Arcane Repository 1.5.1
 
 - The isolated Fabric 1.20.1 client loaded an old Binding Quill stack after a world restart, then linked and unlinked a barrel. The plain quill had no glint and the enchanted offhand quill retained it. See the [first-person view](docs/images/QuillFlights.png), [third-person view](docs/images/QuillThird.png) and [inventory](docs/images/QuillInventory.png).
