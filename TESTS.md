@@ -1,3 +1,13 @@
+# Arcane Repository 1.5.0
+
+The Java 17 clean build passed 19 tests. New cases cover splitting a stack across two destinations, cancelling internal double-chest moves, withdrawals from multiple sources, bulk deposits, NBT-sensitive matching across 60 containers and the 48-model limit. Geometry checks cover a low ceiling, a pillar and a sealed floor.
+
+- The isolated Fabric client checked actual east-to-west sorting, a signed diamond withdrawal, a player-to-desk deposit, hiding the menu without sending clicks and restoring it. The [multi-box test](docs/images/Flights.png) sorted twelve item types from six source chests and checked that the models expired.
+- Three TCP clients registered for the effect channel and one did not. Racing takes and duplicated deposits produced one batch per successful action on registered clients only. The packets contained no item NBT. Forcing the sort journal to fail produced no flight or write. All 64 conservation checks passed across 40 rounds, two reconnects and 1,574 items.
+- The server world suite passed, including 44 sign variants, 18 forbidden container types, double chests, permissions and migration. Tests used temporary worlds on Minecraft 1.20.1. Third-party shaders, PCL and the full modpack were not tested.
+
+干净构建通过 19 项测试。已验证双箱内部移动不播放、分流与多箱取物、批量存入、带不同 NBT 的 60 箱整理、48 个模型上限，以及低天花板、立柱和封闭楼板三种路线。独立客户端实测取物、存入、整理、空格查看和六箱同时飞行。四客户端测试中三人接收动画，一人未注册。重复请求和整理记录写入失败未产生额外动画。40 轮操作、两次重连和 64 次库存核对均通过。实体仓库测试通过。未使用玩家存档，未测试第三方光影、PCL 或完整整合包。
+
 # Arcane Repository 1.4.0
 
 Fabric 1.20.1, Java 17, isolated worlds. See [the extracted test results](evidence/1.4.0.log). No player save or live game installation was used.

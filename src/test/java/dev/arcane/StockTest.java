@@ -8,6 +8,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.item.*;
 import net.minecraft.nbt.*;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.*;
 import org.junit.jupiter.api.*;
 
 class StockTest {
@@ -15,6 +16,83 @@ class StockTest {
   static void init() {
     SharedConstants.createGameVersion();
     Bootstrap.initialize();
+  }
+
+  @Test
+  void routesRespectPhysicalHalvesSplitsAndInternalReordering() {
+    var desk = BlockPos.ORIGIN;
+    var parts =
+        List.of(desk.east(), desk.east(2), desk.west(), desk.west(2), desk.north(), desk.north(2));
+    var a = warehouse(3);
+    a.slots[36] = iron(20);
+    a.slots[63] = iron(50);
+    var b = a.copy();
+    b.slots[36] = iron(40);
+    b.slots[63] = iron(30);
+    assertTrue(Transfers.routes(Sessions.SORT, desk, parts, a, b).isEmpty());
+    b.slots[63] = ItemStack.EMPTY;
+    b.slots[117] = iron(25);
+    b.slots[144] = iron(5);
+    assertEquals(
+        List.of(
+            new Transfers.Move(Items.IRON_INGOT, desk.east(2), desk.west(2)),
+            new Transfers.Move(Items.IRON_INGOT, desk.east(2), desk.north())),
+        Transfers.routes(Sessions.SORT, desk, parts, a, b));
+    var c = b.copy();
+    c.slots[117] = c.slots[144] = ItemStack.EMPTY;
+    c.slots[9] = iron(30);
+    assertEquals(
+        List.of(
+            new Transfers.Move(Items.IRON_INGOT, desk.west(2), desk),
+            new Transfers.Move(Items.IRON_INGOT, desk.north(), desk)),
+        Transfers.routes(Sessions.TAKE, desk, parts, b, c));
+    for (int op : List.of(Sessions.PUT, Sessions.BULK))
+      assertEquals(
+          List.of(new Transfers.Move(Items.IRON_INGOT, desk, desk)),
+          Transfers.routes(op, desk, parts, c, b));
+    assertTrue(Transfers.routes(Sessions.SORT, desk, parts, b, b).isEmpty());
+  }
+
+  @Test
+  void distinctNbtAndLargeSorts() {
+    var desk = BlockPos.ORIGIN;
+    var a = warehouse(60);
+    var parts = new ArrayList<BlockPos>();
+    for (int i = 1; i <= 120; i++) parts.add(desk.east(i));
+    for (int i = 0; i < 60; i++) {
+      var item = iron(1);
+      item.setCustomName(Text.literal("id" + i));
+      a.slots[36 + i * 54] = item;
+    }
+    var b = a.copy();
+    for (int i = 0; i < 60; i++) b.slots[36 + i * 54] = a.slots[36 + ((i + 59) % 60) * 54];
+    assertEquals(a.totals(), b.totals());
+    var moves = Transfers.routes(Sessions.SORT, desk, parts, a, b);
+    assertEquals(Transfers.LIMIT, moves.size());
+    assertEquals(Transfers.LIMIT, moves.stream().map(Transfers.Move::from).distinct().count());
+    for (var m : moves)
+      assertEquals(m.from().equals(parts.get(118)) ? parts.get(0) : m.from().east(2), m.to());
+  }
+
+  @Test
+  void arcDetoursAroundPillarsAndFallsBackThroughSealedFloor() {
+    var a = new Vec3d(.5, .84, .5);
+    var b = a.add(6, 0, 0);
+    var normal = FlightPath.plan(a, b, 0, p -> false);
+    assertEquals(a, normal.point(0));
+    assertEquals(b, normal.point(1));
+    assertTrue(normal.point(.5).y > 2);
+    var low = FlightPath.plan(a, b, 0, p -> p.getY() >= 2);
+    assertTrue(low.point(.5).y < 2);
+    var detour = FlightPath.plan(a, b, 0, p -> p.getX() == 3 && p.getZ() == 0);
+    for (int i = 0; i <= 100; i++) {
+      var p = BlockPos.ofFloored(detour.point(i / 100.0));
+      assertFalse(p.getX() == 3 && p.getZ() == 0);
+    }
+    var upstairs = a.add(0, 5, 0);
+    assertEquals(
+        FlightPath.plan(a, upstairs, 0, p -> false),
+        FlightPath.plan(a, upstairs, 0, p -> p.getY() == 2));
   }
 
   Stock warehouse(int n) {

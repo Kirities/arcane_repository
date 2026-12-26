@@ -28,7 +28,7 @@ class Terminal extends Screen {
   boolean legacy;
   boolean settings, held, loading = true, detail, desc;
   int selected = -1;
-  boolean chooser, scopeChanged;
+  boolean chooser, scopeChanged, peeking;
   final List<Integer> signed = new ArrayList<>();
 
   boolean manual() {
@@ -96,6 +96,7 @@ class Terminal extends Screen {
   }
 
   protected void init() {
+    peeking = false;
     draggingThumb = false;
     x = (width - 240) / 2;
     y = (height - 238) / 2;
@@ -239,6 +240,17 @@ class Terminal extends Screen {
       else search.keyPressed(key, scan, mods);
       return true;
     }
+    if (peeking && key != GLFW.GLFW_KEY_ESCAPE) return true;
+    if (key == GLFW.GLFW_KEY_SPACE
+        && !settings
+        && !chooser
+        && !draggingThumb
+        && !Client.organize.matchesKey(key, scan)
+        && !client.options.inventoryKey.matchesKey(key, scan)) {
+      peeking = true;
+      hover = -1;
+      return true;
+    }
     if (Client.organize.matchesKey(key, scan)) {
       if (!held && canSort()) request(Sessions.SORT, 0, 0);
       held = true;
@@ -258,6 +270,10 @@ class Terminal extends Screen {
   }
 
   public boolean keyReleased(int k, int scan, int mods) {
+    if (k == GLFW.GLFW_KEY_SPACE && peeking) {
+      peeking = false;
+      return true;
+    }
     if (Client.organize.matchesKey(k, scan)) held = false;
     return super.keyReleased(k, scan, mods);
   }
@@ -294,7 +310,7 @@ class Terminal extends Screen {
   }
 
   public boolean mouseScrolled(double mx, double my, double delta) {
-    if (album.open() || draggingThumb) return true;
+    if (peeking || album.open() || draggingThumb) return true;
     offset = Math.max(0, Math.min(max(), offset + (delta < 0 ? 1 : -1)));
     return true;
   }
@@ -315,7 +331,7 @@ class Terminal extends Screen {
 
   public boolean mouseClicked(double mx, double my, int button) {
     double a = mx - x, b = my - y;
-    if (loading) return true;
+    if (peeking || loading) return true;
     if (album.click(
         !settings
             && !chooser
@@ -475,6 +491,7 @@ class Terminal extends Screen {
   }
 
   public void render(DrawContext d, int mx, int my, float dt) {
+    if (peeking) return;
     renderBackground(d);
     if (album.open()) {
       album.draw(d, width, height);
@@ -637,6 +654,14 @@ class Terminal extends Screen {
             mx,
             my);
       }
+    } else if (button == 5 || button == 6) {
+      d.drawTooltip(
+          textRenderer,
+          List.of(
+              Text.literal(tr("h" + button)), Text.literal(tr("peek")).formatted(Formatting.AQUA)),
+          Optional.empty(),
+          mx,
+          my);
     } else if (button >= 0)
       d.drawTooltip(
           textRenderer, Text.literal(tr(manual() && button == 0 ? "main" : "h" + button)), mx, my);

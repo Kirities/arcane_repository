@@ -32,6 +32,9 @@ public class NetworkTest implements FabricGameTest {
     final ClientConnection link;
     final String name;
     volatile long token;
+    volatile int batches;
+    int beforeRace;
+    final boolean effects;
     volatile int[] handles;
     volatile int revision, ack;
     int pendingRev, pendingAck;
@@ -44,6 +47,7 @@ public class NetworkTest implements FabricGameTest {
 
     Bot(int i, int port) {
       name = "Archivist" + i;
+      effects = i != 3;
       link = new ClientConnection(NetworkSide.CLIENTBOUND);
       var channel =
           ClientConnection.connect(new InetSocketAddress("127.0.0.1", port), false, link)
@@ -79,6 +83,40 @@ public class NetworkTest implements FabricGameTest {
                   System.out.println(name + " login refused " + d.getReason());
                 if (packet instanceof DisconnectS2CPacket d)
                   System.out.println(name + " disconnected " + d.getReason());
+                if (packet instanceof GameJoinS2CPacket && effects) {
+                  var registration = PacketByteBufs.create();
+                  registration.writeBytes(
+                      Transfers.CHANNEL
+                          .toString()
+                          .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                  link.send(
+                      new CustomPayloadC2SPacket(
+                          new net.minecraft.util.Identifier("minecraft", "register"),
+                          registration));
+                }
+                if (packet instanceof CustomPayloadS2CPacket payload
+                    && payload.getChannel().equals(Transfers.CHANNEL)) {
+                  var data = payload.getData();
+                  try {
+                    data.readIdentifier();
+                    var desk = data.readBlockPos();
+                    boolean deposit = data.readBoolean();
+                    if (deposit) data.skipBytes(24);
+                    int n = data.readVarInt();
+                    if (n < 1 || n > Transfers.LIMIT) throw new AssertionError("batch size");
+                    for (int j = 0; j < n; j++) {
+                      if (data.readVarInt() <= 0) throw new AssertionError("missing item ID");
+                      var from = data.readBlockPos();
+                      var to = data.readBlockPos();
+                      if (deposit && !(from.equals(desk) && to.equals(desk)))
+                        throw new AssertionError("exposed deposit destination");
+                    }
+                    if (data.isReadable()) throw new AssertionError("unexpected model data");
+                    batches++;
+                  } finally {
+                    data.release();
+                  }
+                }
                 if (packet instanceof PlayerPositionLookS2CPacket p)
                   link.send(new TeleportConfirmC2SPacket(p.getTeleportId()));
                 if (packet instanceof KeepAliveS2CPacket k)
@@ -609,7 +647,10 @@ public class NetworkTest implements FabricGameTest {
           ctx.assertTrue(
               "changed".equals(bots[0].status), "stale reference after physical withdrawal");
           verify();
-          for (var b : bots) b.act(Sessions.TAKE, 36);
+          for (var b : bots) {
+            b.beforeRace = b.batches;
+            b.act(Sessions.TAKE, 36);
+          }
           stage(3);
         }
       }
@@ -634,6 +675,10 @@ public class NetworkTest implements FabricGameTest {
           ctx.assertTrue(
               Arrays.stream(bots).filter(b -> b.status.equals("ok")).count() == 1,
               "single deposit");
+          for (var b : bots)
+            ctx.assertTrue(
+                b.batches - b.beforeRace == (b.effects ? 2 : 0),
+                "only committed take and deposit for registered clients");
           var root = w.getServer().getSavePath(net.minecraft.util.WorldSavePath.ROOT);
           try {
             probe = java.nio.file.Files.createFile(root.resolve("arcane_repository"));
@@ -663,6 +708,11 @@ public class NetworkTest implements FabricGameTest {
       }
       case 39 -> {
         if (ctx.getTick() >= retryTick) {
+          for (var b : bots)
+            ctx.assertTrue(
+                b.batches - b.beforeRace == (b.effects ? 2 : 0), "no flight on journal failure");
+          System.out.println(
+              "FLIGHTS TCP PASS: committed transfers only, channel opt-in, no item NBT");
           System.out.println("JOURNAL REJECTION PASS: no physical writes");
           for (var b : bots) b.act(Sessions.SORT, 0);
           stage(5);

@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.networking.v1.*;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import org.slf4j.*;
 
@@ -263,9 +262,11 @@ final class Sessions {
           p.getServerWorld().getRegistryKey().getValue(),
           record);
     }
-    if (op == SORT && Arcane.rules.sound)
-      p.playSound(
-          SoundEvents.ITEM_BOOK_PAGE_TURN, net.minecraft.sound.SoundCategory.PLAYERS, .6f, 1f);
+    try {
+      Transfers.publish(p, desk.getPos(), op, before, plan);
+    } catch (RuntimeException ex) {
+      LOG.warn("Skipping visual effect for a completed transfer at {}", desk.getPos(), ex);
+    }
     if (Arcane.rules.debug)
       LOG.info("{} action {} at {} result {}", p.getName().getString(), op, desk.getPos(), moved);
     return op == SORT ? "sorted" : "ok";

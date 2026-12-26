@@ -18,6 +18,7 @@ public class Client implements ClientModInitializer {
 
   public void onInitializeClient() {
     Outlines.init();
+    Flights.init();
     prefs = Rules.load(true, Rules.Preferences.class);
     Rules.fx = prefs.particles;
     organize =

@@ -180,6 +180,8 @@ public final class UiTest implements ClientModInitializer {
         && desk != null
         && mc.world.getBlockState(desk).isOf(Arcane.DESK)
         && ticks - start > 8) {
+      mc.player.setYaw(180);
+      mc.player.setPitch(16);
       next(3);
       mc.interactionManager.interactBlock(
           mc.player,
@@ -356,6 +358,66 @@ public final class UiTest implements ClientModInitializer {
     if (stage == 29 && ticks - start > 10) {
       capture(mc, "Inventory");
       System.out.println("QUILL LIVE PASS: old stack bind and unbind, glint");
+      mc.setScreen(null);
+      next(40);
+      var id = mc.player.getUuid();
+      server.execute(
+          () -> {
+            var p = server.getPlayerManager().getPlayer(id);
+            var w = p.getServerWorld();
+            var center = desk.east(24);
+            p.teleport(w, center.getX() + .5, center.getY(), center.getZ() + 6.5, 180, 2);
+            w.setBlockState(
+                center,
+                Arcane.DESK
+                    .getDefaultState()
+                    .with(
+                        net.minecraft.state.property.Properties.HORIZONTAL_FACING,
+                        Direction.SOUTH));
+            ((Arcane.State) w.getBlockEntity(center)).flags = 9;
+            var chest = Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.SOUTH);
+            w.setBlockState(center.west(), chest);
+            w.setBlockState(center.east(), chest);
+            var items =
+                java.util.List.of(
+                    Items.DIAMOND,
+                    Items.APPLE,
+                    Items.AMETHYST_SHARD,
+                    Items.GOLD_INGOT,
+                    Items.EMERALD,
+                    Items.ENDER_PEARL,
+                    Items.LAPIS_LAZULI,
+                    Items.CARROT,
+                    Items.GLOW_BERRIES,
+                    Items.COPPER_INGOT,
+                    Items.BOOK,
+                    Items.REDSTONE);
+            int i = 0;
+            for (int dx : new int[] {-5, 5, -3, 3, -1, 1}) {
+              var at = center.add(dx, 0, -2);
+              w.setBlockState(at, chest);
+              var box = (ChestBlockEntity) w.getBlockEntity(at);
+              for (int j = 0; j < 2; j++) box.setStack(j, new ItemStack(items.get(i++), 7));
+            }
+            desk = center;
+          });
+      return;
+    }
+    if (stage == 40
+        && ticks - start > 30
+        && mc.world.getBlockState(desk.east(5).north(2)).isOf(Blocks.CHEST)) {
+      next(41);
+      var id = mc.player.getUuid();
+      server.execute(
+          () -> {
+            var p = server.getPlayerManager().getPlayer(id);
+            Sessions.open(p, (Arcane.State) p.getServerWorld().getBlockEntity(desk), false);
+          });
+      return;
+    }
+    if (stage == 42 && ticks - start >= 42) {
+      require(Flights.latest() == null, "finished models must expire");
+      System.out.println("MULTI FLIGHT PASS: six sources, twelve models, cleanup");
       next(99);
       mc.scheduleStop();
       return;
@@ -366,6 +428,20 @@ public final class UiTest implements ClientModInitializer {
         || ticks - start < 4) return;
     int x = t.x, y = t.y;
     switch (stage) {
+      case 41 -> {
+        require(t.used == 12 && t.connected == 8, "six source fixture");
+        t.keyPressed(GLFW.GLFW_KEY_R, 19, 0);
+        t.keyReleased(GLFW.GLFW_KEY_R, 19, 0);
+        t.keyPressed(GLFW.GLFW_KEY_SPACE, 57, 0);
+        next(42);
+      }
+      case 42 -> {
+        require(t.message.equals("sorted") && t.used == 12, "multi-box sort");
+        if (ticks - start == 6)
+          require(Flights.latest() != null && Flights.latest().lane() == 11, "twelve models");
+        if (ticks - start == 12 || ticks - start == 16 || ticks - start == 20)
+          capture(mc, "Burst" + (ticks - start));
+      }
       case 3 -> {
         require(t.signed.size() == 1 && t.connected == 2 && t.used == 2, "initial contents");
         t.mouseClicked(x + 30, y + 10, 0);
@@ -388,6 +464,10 @@ public final class UiTest implements ClientModInitializer {
         require(!t.album.open() && mc.currentScreen == t, "album back");
         System.out.println("ALBUM PASS: two pages, no packets, return to terminal");
         t.mouseClicked(x + 203, y + 154, 0);
+        t.keyPressed(GLFW.GLFW_KEY_SPACE, 57, 0);
+        require(t.peeking, "show world");
+        t.mouseClicked(x + 203, y + 154, 0);
+        require(t.seq == 1, "hidden controls");
         next(4);
       }
       case 4 -> {
@@ -400,8 +480,20 @@ public final class UiTest implements ClientModInitializer {
                 && t.occupied == 1
                 && t.sortReceipt().contains(desk.west().toShortString()),
             "sort confirmation " + t.message);
-        if (lastSortTick == Integer.MAX_VALUE) lastSortTick = server.getTicks();
+        if (lastSortTick == Integer.MAX_VALUE) {
+          var f = Flights.latest();
+          require(
+              f != null
+                  && f.stack().isOf(Items.IRON_INGOT)
+                  && BlockPos.ofFloored(f.path().from()).equals(desk.east())
+                  && BlockPos.ofFloored(f.path().to()).equals(desk.west()),
+              "sort route");
+          lastSortTick = server.getTicks();
+        }
         if (ticks - start < 12 || server.getTicks() - lastSortTick < 8) return;
+        capture(mc, "SortFlight");
+        t.keyReleased(GLFW.GLFW_KEY_SPACE, 57, 0);
+        require(!t.peeking, "restore UI");
         t.keyPressed(GLFW.GLFW_KEY_R, 19, 0);
         t.keyReleased(GLFW.GLFW_KEY_R, 19, 0);
         next(5);
@@ -425,11 +517,26 @@ public final class UiTest implements ClientModInitializer {
       }
       case 7 -> {
         require(t.rows.isEmpty() && t.slots[9].getCount() == 7, "take");
+        var f = Flights.latest();
+        require(
+            f != null
+                && f.stack().isOf(Items.DIAMOND)
+                && BlockPos.ofFloored(f.path().from()).equals(desk.north())
+                && BlockPos.ofFloored(f.path().to()).equals(desk),
+            "take route");
         t.mouseClicked(x + 14, y + 165, 0);
         next(8);
       }
       case 8 -> {
         require(t.rows.size() == 1 && t.slots[9].isEmpty(), "put");
+        var f = Flights.latest();
+        require(
+            f != null
+                && f.stack().isOf(Items.DIAMOND)
+                && f.path().from().distanceTo(mc.player.getPos().add(0, 1.13, 0)) < .1
+                && BlockPos.ofFloored(f.path().to()).equals(desk),
+            "deposit route");
+        System.out.println("FLIGHTS PASS: sort, take, deposit and peek");
         t.mouseClicked(x + 205, y + 15, 0);
         next(9);
       }

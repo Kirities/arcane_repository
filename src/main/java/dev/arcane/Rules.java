@@ -6,7 +6,7 @@ import net.fabricmc.loader.api.FabricLoader;
 
 class Rules {
   int horizontal = 16, vertical = 8, maxContainers = 128, refreshTicks = 15;
-  boolean protectHotbar = true, sound = true, debug = false, skipNamed = true;
+  boolean protectHotbar = true, debug = false, skipNamed = true;
   static boolean fx = true;
 
   static class Preferences {

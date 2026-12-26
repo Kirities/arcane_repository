@@ -1,6 +1,6 @@
 # Arcane Repository
 
-[Download 1.4.0](dist/arcane_repository-1.4.0.jar) · [Changes](docs/history/Release-1.4.0.md) · [All releases](https://github.com/Kirities/arcane_repository/releases) · [简体中文](README.zh-CN.md)
+[Download 1.5.0](dist/arcane_repository-1.5.0.jar) · [Changes](docs/history/Release-1.5.0.md) · [All releases](https://github.com/Kirities/arcane_repository/releases) · [简体中文](README.zh-CN.md)
 
 Search the containers you link, move items and organize your storage from one desk. The desk reads and writes the actual containers. Breaking it leaves your stock in those containers.
 
@@ -10,7 +10,7 @@ Search the containers you link, move items and organize your storage from one de
 
 1. Close Minecraft and back up the world. For an adventure map, test on a copy first.
 2. Use Minecraft Java 1.20.1, Java 17, [Fabric Loader 0.16.14](https://fabricmc.net/use/installer/) and [Fabric API 0.92.2+1.20.1](https://modrinth.com/mod/fabric-api/version/0.92.2+1.20.1).
-3. Download the same version for everyone. Version 1.4.0 changes the network protocol. Put the JAR and Fabric API in the `mods` folder on the host or dedicated server and every client. Remove older copies. Inventory Profiles Next is optional.
+3. Download the same version for everyone. Put the JAR and Fabric API in the `mods` folder on the host or dedicated server and every client. Remove older copies. Inventory Profiles Next is optional.
 
 ## Language in 1.1.5
 
@@ -75,6 +75,18 @@ The comparator draws on [Inventory Profiles Next’s default rules](https://gith
 
 Attach a sign, even a blank one, to reserve a container for manual use. Either half protects a double chest. Open **Signs** and select the name and coordinates to access it. Main storage skips signed containers, including their capacity. Remove the last sign to reconnect. Signs do not block hoppers or direct access.
 
+### Watching transfers
+
+![Twelve items flying from six chests during a sort](docs/images/Flights.png)
+
+Hold **Space** after a transfer or sort to see the world through the desk menu. Release to resume at the same scroll position. Click outside the search field first if you were typing. You can also close the desk while items are in flight.
+
+- Withdrawals fly from the contributing containers to the desk. Deposits and Stow fly from the player to the desk.
+- Sort and R show items crossing between containers. Rearranging slots inside one chest, including its other half, produces no flight.
+- Sparkling arcs try to clear obstacles and pass through solid walls when necessary. The models are silent and cannot be picked up. The server has already moved the items.
+
+Players within 32 blocks can see the base item models. The effect packet carries no item NBT. Large moves group similar routes and show up to 48 models per action. Set `particles` to `false` in the client preferences to turn off flights and ambient particles. The old server `sound` setting is ignored.
+
 ## If items appear to be missing
 
 Stop transfers and sorting. Save and close the world normally. Keep a separate copy of the current world, earlier backups, server logs and sort records. Check nearby containers, including barrels below the floor. Avoid restoring over your only copy.
@@ -93,7 +105,7 @@ After first launch, close the game before editing JSON in `config`. Restart to a
 | maxContainers | 128 | Limit of 1–256. A double chest counts once. |
 | skipNamed | true | Skip custom-named containers |
 | protectHotbar | true | Exclude hotbar slots from Stow |
-| sound / debug | true / false | Page sound / diagnostic logging |
+| debug | false | Diagnostic logging |
 | refreshTicks | 15 | Refresh every 5–200 ticks while in use |
 
 Client preferences in `arcane_repository-client.json` include particles (on), details and descending order (off), and sort order (0 name, 1 count, 2 type, 3 ID).
