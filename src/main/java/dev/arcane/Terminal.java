@@ -20,6 +20,9 @@ class Terminal extends Screen {
   int rev, seq, ack, cat, order, offset, x, y, inv, hover = -1, used, connected;
   long until;
   long pendingSince;
+  long confirmAuto;
+  int flags;
+  boolean legacy;
   boolean settings, held, loading = true, detail, desc;
   int selected = -1;
   boolean chooser, scopeChanged;
@@ -127,7 +130,7 @@ class Terminal extends Screen {
     signed.clear();
     hover = -1;
     for (int n = 0; n < boxes.size(); n++)
-      if (boxes.get(n).signed() && !boxes.get(n).excluded()) signed.add(n);
+      if (boxes.get(n).signed() && boxes.get(n).visible()) signed.add(n);
     if (signed.isEmpty()) chooser = false;
     firstOccupied = -1;
     occupied = used = connected = 0;
@@ -136,7 +139,7 @@ class Terminal extends Screen {
     String term = query.strip().toLowerCase(Locale.ROOT);
     for (int box = 0; box < boxes.size(); box++) {
       var container = boxes.get(box);
-      if (container.excluded() || (manual() ? box != selected : container.signed())) continue;
+      if (!container.visible() || (manual() ? box != selected : container.signed())) continue;
       connected++;
       boolean hasItems = false;
       for (int end = i + container.size(); i < end; i++) {
@@ -301,6 +304,26 @@ class Terminal extends Screen {
     if (a >= 182 && a < 232 && b >= 9 && b < 225) {
       int n = (int) ((b - 9) / 27);
       if ((b - 9) % 27 >= 21) return true;
+      if (settings) {
+        if (legacy) {
+          if (n == 0) request(Sessions.CONFIRM, 0, 0);
+          return true;
+        }
+        if (n == 0) {
+          settings = false;
+          offset = 0;
+          confirmAuto = 0;
+        } else if (n <= 4) {
+          if (n == 4 && (flags & 8) == 0 && System.currentTimeMillis() > confirmAuto)
+            confirmAuto = System.currentTimeMillis() + 5000;
+          else {
+            confirmAuto = 0;
+            if (n == 4) request(Sessions.AUTO, 0, (flags & 8) == 0 ? 1 : 0);
+            else request(Sessions.TYPE, n - 1, 0);
+          }
+        }
+        return true;
+      }
       if ((n >= 5 && n <= 6) && !canSort()) return true;
       if (n == 0 && manual()) {
         request(Sessions.SELECT, -1, 0);
@@ -342,8 +365,16 @@ class Terminal extends Screen {
       offset = (int) Math.round(max() * (b - 35) / 108);
     else {
       int k = cell(a, b), j = bag(a, b);
-      if (settings && k >= 0 && k / 9 < boxes.size()) request(Sessions.EXCLUDE, k / 9, 0);
-      else if (!settings && k >= 0 && k < rows.size())
+      if (settings && k >= 0 && k / 9 < boxes.size()) {
+        int col = k % 9;
+        if (col < 3) {
+          Outlines.locate(boxes.get(k / 9));
+          close();
+        } else if (col == 3) request(Sessions.EXCLUDE, k / 9, 0);
+        else if (col == 8) {
+          if (button == 1) request(Sessions.UNLINK, k / 9, 0);
+        } else request(Sessions.RIGHTS, k / 9, col - 4);
+      } else if (!settings && k >= 0 && k < rows.size())
         request(Sessions.TAKE, rows.get(k).slot, (detail ? 1 : 0) + (button == 1 ? 2 : 0));
       else if (!settings && j >= 0) request(Sessions.PUT, j, button);
     }
@@ -403,7 +434,7 @@ class Terminal extends Screen {
     else if (!settings) {
       search.render(d, mx, my, dt);
       if (query.isEmpty() && !search.isFocused()) label(d, tr("search"), 14, 21, 0xff958d80);
-    } else label(d, tr("hint"), 10, 21, TEAL);
+    } else label(d, tr(legacy ? "oldHint" : "hint"), 10, 21, TEAL);
     String[] labels = {
       manual() ? "main" : settings ? "back" : "settings",
       detail ? "detail" : "sum",
@@ -414,6 +445,13 @@ class Terminal extends Screen {
       "bulk",
       "reset"
     };
+    if (settings) {
+      labels =
+          legacy
+              ? new String[] {"confirm"}
+              : new String[] {"back", "chest", "barrel", "trap", "auto"};
+      if (!legacy && confirmAuto > System.currentTimeMillis()) labels[4] = "confirm";
+    }
     int button = -1;
     for (int i = 0; i < labels.length; i++) {
       int top = y + 9 + i * 27;
@@ -423,6 +461,9 @@ class Terminal extends Screen {
       d.fill(x + 182, top, x + 232, top + 21, over ? TEAL : 0xffaa7841);
       d.fill(x + 183, top + 1, x + 231, top + 20, over ? 0xff345752 : 0xff39282b);
       d.fill(x + 184, top + 2, x + 230, top + 3, over ? 0xff609384 : 0xff684638);
+      if (settings && i > 0)
+        d.fill(
+            x + 183, top + 1, x + 186, top + 20, (flags & (1 << (i - 1))) != 0 ? TEAL : 0xffbd6252);
       d.drawCenteredTextWithShadow(
           textRenderer,
           manual() && i >= 5 && i <= 6 ? (i == 5 ? tr("locked") : "—") : tr(labels[i]),
@@ -462,15 +503,21 @@ class Terminal extends Screen {
           var box = boxes.get(j / 9);
           boolean over = cell(mx - x, my - y) >= 0 && cell(mx - x, my - y) / 9 == j / 9;
           d.fill(x + 9, y + top, x + 171, y + top + 17, over ? 0xff61493b : INK);
-          label(
-              d,
-              (box.excluded() ? "[-] " : box.signed() ? "[◆] " : "[+] ")
-                  + box.pos().toShortString()
-                  + "   "
-                  + box.size(),
-              12,
-              top + 4,
-              box.excluded() ? 0xffdf9174 : TEAL);
+          String name = box.signed() ? boxName(box) : box.pos().toShortString();
+          label(d, textRenderer.trimToWidth(name, 50), 11, top + 4, box.visible() ? TEAL : GOLD);
+          for (int col = 3; col < 9; col++) {
+            int left = 9 + col * 18;
+            boolean enabled =
+                col == 3 ? !box.excluded() : col < 8 && (box.rights() & (1 << (col - 4))) != 0;
+            d.fill(
+                x + left, y + top, x + left + 17, y + top + 17, enabled ? 0xff26504d : 0xff502e30);
+            d.drawCenteredTextWithShadow(
+                textRenderer,
+                col == 3 ? (enabled ? "+" : "–") : tr("short" + col),
+                x + left + 8,
+                y + top + 4,
+                enabled ? TEAL : 0xffffa78b);
+          }
         }
       } else {
         Row row = j < rows.size() ? rows.get(j) : null;
@@ -521,7 +568,31 @@ class Terminal extends Screen {
           slots[i],
           slots[i].getCount(),
           bagIndex == i);
-    if (overTab) d.drawTooltip(textRenderer, Text.literal(tr("tabHint")), mx, my);
+    if (boxes.isEmpty() && !chooser) {
+      label(d, tr(legacy ? "upgrade" : "empty"), 14, 57, GOLD);
+      label(d, tr(legacy ? "safe" : "craft"), 14, 76, TEAL);
+      label(d, tr(legacy ? "safe2" : "start"), 14, 94, TEAL);
+    }
+    if (settings && cell(mx - x, my - y) >= 0 && cell(mx - x, my - y) / 9 < boxes.size()) {
+      int ix = cell(mx - x, my - y);
+      var box = boxes.get(ix / 9);
+      d.drawTooltip(
+          textRenderer,
+          List.of(
+              Text.literal(box.pos().toShortString() + " · " + box.size()),
+              Text.literal(tr("tip" + Math.max(2, ix % 9))).formatted(Formatting.GRAY)),
+          Optional.empty(),
+          mx,
+          my);
+    } else if (settings && button >= 0) {
+      d.drawTooltip(
+          textRenderer,
+          Text.literal(
+              tr(legacy ? "safe" : button == 0 ? "back" : "type" + button)
+                  + (button == 0 ? "" : tr((flags & (1 << (button - 1))) != 0 ? "yes" : "no"))),
+          mx,
+          my);
+    } else if (overTab) d.drawTooltip(textRenderer, Text.literal(tr("tabHint")), mx, my);
     else if (chooser) {
       int n = cell(mx - x, my - y);
       if (n >= 9 && n / 9 <= signed.size()) {

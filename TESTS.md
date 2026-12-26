@@ -1,3 +1,13 @@
+# Arcane Repository 1.3.0
+
+All 16 unit tests passed in the clean build. The isolated Java 17 / Fabric 1.20.1 runs used temporary worlds. No player save or full adventure modpack was tested.
+
+- World tests covered empty defaults, single and double chests, exclusive ownership, unlinking, replacement, a changed area preview, permission checks, empty and stocked barrels, trapped chests, old NBT and legacy JSON. Signed Ender Chests and all 17 shulker variants failed eligibility. The sign suite covered 44 variants. The large warehouse exercised 5,400 slots.
+- Four local TCP clients at one desk completed 40 rounds, two reconnects and 62 conservation checks over 1,574 items. Tests covered an overlapping second desk, denied settings access, shared updates, a stale transfer and an invalid fourth type request. An injected sort-record failure cancelled writes as expected.
+- The integrated client exercised settings, R, signed transfers, crafting the desk and locale fallback. The test rotated the desk, stopped the integrated server and reopened the same generated world. The reloaded chunk retained the facing, type switches, manual link and rights. A live quill interaction selected the desk, received marks and linked a barrel. Area selection was tested on the server. Outline appearance and audio were not assessed by a human.
+
+全量构建通过 16 项单元测试。使用临时世界完成实体仓储、四客户端联机和真实客户端测试。覆盖旧档保护、换箱解绑、框选变化、18 种永久禁用容器和同台同步。旋转后保存并重启内置服务器，区块重新加载后朝向、容器开关、绑定和权限均保留。实际使用典藏之羽收到标记并绑定木桶。未使用玩家存档或完整冒险整合包，未人工检查描边和音效。
+
 # Arcane Repository 1.2.0
 
 - Java 17, Minecraft 1.20.1 Fabric. 15 unit tests passed, including a mixed case with named partial stacks, a plain tool and a damaged enchanted tool. The repeated-sort stress check covers 5,400 slots.

@@ -14,7 +14,11 @@ final class Stock {
     }
   }
 
-  record Group(int start, int end, boolean restricted, int distanceSquared) {
+  record Group(int start, int end, boolean restricted, int distanceSquared, int rights) {
+    Group(int start, int end, boolean restricted, int distanceSquared) {
+      this(start, end, restricted, distanceSquared, Links.ALL);
+    }
+
     Group(int start, int end, boolean restricted) {
       this(start, end, restricted, start);
     }
@@ -332,9 +336,11 @@ final class Stock {
         || hotbar < -1
         || hotbar > 8) return 0;
     ItemStack sample = slots[source].copy();
+    var allowed = allowedSlots(Links.TAKE);
     int cap = sample.getMaxCount(), available = 0;
     for (int i = 36; i < slots.length && available < cap; i++)
-      if ((!detail || source == i) && same(sample, slots[i])) available += slots[i].getCount();
+      if (allowed[i] && (!detail || source == i) && same(sample, slots[i]))
+        available += slots[i].getCount();
     int limit = Math.min(cap, available);
     if (half) limit = (limit + 1) / 2;
     int done = 0;
@@ -344,7 +350,7 @@ final class Stock {
         if (slots[target].isEmpty() != (pass == 1) || pass == 0 && !same(sample, slots[target]))
           continue;
         for (int i = 36; i < slots.length; i++) {
-          if ((!detail || source == i) && same(sample, slots[i]))
+          if (allowed[i] && (!detail || source == i) && same(sample, slots[i]))
             done += move(i, target, limit - done);
           if (done == limit) return done;
         }
@@ -367,6 +373,7 @@ final class Stock {
     int done = 0, rank = 0, target = -1;
     boolean found = false;
     for (var g : groups) {
+      if ((g.rights & Links.DEPOSIT) == 0) continue;
       if (g.restricted && !sample.getItem().canBeNested()) continue;
       int free = -1, score = 1;
       for (int i = g.start; i < g.end; i++) {
@@ -402,10 +409,17 @@ final class Stock {
     return done;
   }
 
-  private void combineStacks() {
+  private boolean[] allowedSlots(int right) {
+    boolean[] allowed = new boolean[slots.length];
+    for (var group : groups)
+      if ((group.rights & right) != 0) Arrays.fill(allowed, group.start, group.end, true);
+    return allowed;
+  }
+
+  private void combineStacks(boolean[] allowed) {
     Map<Key, List<Integer>> byKey = new LinkedHashMap<>();
     for (int i = 36; i < slots.length; i++)
-      if (slots[i].isStackable() && !slots[i].isEmpty())
+      if (allowed[i] && slots[i].isStackable() && !slots[i].isEmpty())
         byKey.computeIfAbsent(Key.of(slots[i]), k -> new ArrayList<>()).add(i);
     for (var indexes : byKey.values()) {
       if (indexes.size() < 2) continue;
@@ -501,9 +515,11 @@ final class Stock {
   }
 
   void arrange() {
-    combineStacks();
+    var allowed = allowedSlots(Links.SORT);
+    combineStacks(allowed);
     List<ItemStack> items = new ArrayList<>();
-    for (int i = 36; i < slots.length; i++) if (!slots[i].isEmpty()) items.add(slots[i]);
+    for (int i = 36; i < slots.length; i++)
+      if (allowed[i] && !slots[i].isEmpty()) items.add(slots[i]);
     var order = orderFor(items);
     if (groups.stream().anyMatch(Group::restricted))
       order = Comparator.comparing((ItemStack s) -> s.getItem().canBeNested()).thenComparing(order);
@@ -511,14 +527,16 @@ final class Stock {
     int[] next = groups.stream().mapToInt(Group::start).toArray();
     int[] kind = new int[next.length];
     ItemStack[] plan = slots.clone();
-    Arrays.fill(plan, 36, plan.length, ItemStack.EMPTY);
+    for (int i = 36; i < plan.length; i++) if (allowed[i]) plan[i] = ItemStack.EMPTY;
     for (var s : items) {
       int cat = 1 << sortKey(s).category(), choice = -1, score = 0;
       for (int j = 0; j < next.length; j++) {
         Group g = groups.get(j);
         // At equal distance prefer matching categories, then a new box.
         if (choice >= 0 && g.distanceSquared > groups.get(choice).distanceSquared) break;
-        if (next[j] >= g.end || g.restricted && !s.getItem().canBeNested()) continue;
+        if ((g.rights & Links.SORT) == 0
+            || next[j] >= g.end
+            || g.restricted && !s.getItem().canBeNested()) continue;
         int rank = (kind[j] & cat) != 0 ? 3 : kind[j] == 0 ? 2 : 1;
         if (rank > score) {
           choice = j;

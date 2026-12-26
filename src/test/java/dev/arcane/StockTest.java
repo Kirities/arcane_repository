@@ -30,6 +30,30 @@ class StockTest {
   }
 
   @Test
+  void linkedBoxesRespectRightsAcrossAggregateAndBulkActions() {
+    Stock s = warehouse(3);
+    s.groups.set(0, new Stock.Group(36, 90, false, 1, Links.VIEW));
+    s.groups.set(1, new Stock.Group(90, 144, false, 2, Links.VIEW | Links.TAKE));
+    s.slots[40] = iron(32);
+    s.slots[98] = iron(16);
+    s.slots[150] = iron(12);
+    var totals = s.totals();
+    assertEquals(0, s.take(40, true, false, -1));
+    assertEquals(28, s.take(40, false, false, -1));
+    assertEquals(32, s.slots[40].getCount());
+    assertEquals(0, s.bulk(true));
+    assertEquals(28, s.deposit(9, 64, false));
+    assertEquals(28, s.slots[144].getCount());
+    s.slots[98] = s.slots[144].split(10);
+    s.slots[155] = s.slots[144].split(8);
+    s.arrange();
+    assertEquals(32, s.slots[40].getCount());
+    assertEquals(10, s.slots[98].getCount());
+    assertEquals(18, s.slots[144].getCount());
+    assertEquals(totals, s.totals());
+  }
+
+  @Test
   void categoriesAndFamilies() {
     assertEquals(2, Stock.category(new ItemStack(Items.DEEPSLATE_REDSTONE_ORE)));
     assertEquals(8, Stock.category(new ItemStack(Items.POWERED_RAIL)));

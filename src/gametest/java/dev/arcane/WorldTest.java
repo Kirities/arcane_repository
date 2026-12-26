@@ -13,22 +13,142 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.*;
 
 public class WorldTest implements FabricGameTest {
+  private void bindings(
+      TestContext ctx, ServerPlayerEntity p, Arcane.State desk, Arcane.State other) {
+    var world = ctx.getWorld();
+    var base = desk.getPos();
+    var single = base.west(3);
+    var spare = base.west(5);
+    var barrel = base.north(2);
+    var trap = base.north(4);
+    var marker = base.north(6);
+    var chest = Blocks.CHEST.getDefaultState();
+    world.setBlockState(single, chest, 2);
+    world.setBlockState(spare, chest, 2);
+    world.setBlockState(barrel, Blocks.BARREL.getDefaultState(), 2);
+    world.setBlockState(trap, Blocks.TRAPPED_CHEST.getDefaultState(), 2);
+    var source = (ChestBlockEntity) world.getBlockEntity(single);
+    source.setStack(5, new ItemStack(Items.STONE, 12));
+    var links = Links.of(world);
+    var state = new Quill.Selection(desk);
+    ctx.assertTrue(
+        Scan.find(p, desk).isEmpty() && Scan.candidates(p, desk).size() == 2, "manual defaults");
+    ctx.assertTrue(Quill.edit(p, state, single).equals("linked"), "link");
+    ctx.assertTrue(
+        Quill.edit(p, new Quill.Selection(other), single).equals("owned"), "exclusive owner");
+    var box = Scan.find(p, desk).get(0);
+    ctx.assertTrue(
+        Links.load(links.writeNbt(new net.minecraft.nbt.NbtCompound())).access(desk, box) > 0,
+        "link NBT");
+    ctx.assertTrue(
+        Scan.find(p, desk).size() == 1 && Scan.find(p, other).isEmpty(), "isolated desk");
+    var pending = new Snapshot(p, desk);
+    for (int bit : new int[] {Links.TAKE, Links.SORT, Links.DEPOSIT}) links.toggle(desk, box, bit);
+    ctx.assertTrue(!pending.commit(p, desk, pending.stock.copy()), "stale policy");
+    var plan = new Snapshot(p, desk).stock.copy();
+    plan.slots[9] = new ItemStack(Items.STONE);
+    ctx.assertTrue(
+        plan.deposit(9, 1, false) == 0 && plan.take(41, false, false, -1) == 0, "transfer gates");
+    plan.arrange();
+    ctx.assertTrue(plan.slots[41].getCount() == 12, "sort gate");
+    links.toggle(desk, box, Links.VIEW);
+    ctx.assertTrue(new Snapshot(p, desk).parts.isEmpty(), "hidden");
+    world.removeBlock(single, false);
+    world.setBlockState(single, chest, 2);
+    ctx.assertTrue(
+        Scan.find(p, desk).isEmpty() && links.access(desk, box) == 0, "replacement unbound");
+    p.setSneaking(true);
+    ctx.assertTrue(
+        Quill.edit(p, state, single).equals("corner")
+            && Quill.edit(p, state, spare).equals("preview")
+            && Scan.find(p, desk).isEmpty(),
+        "preview only");
+    world.removeBlock(spare, false);
+    world.setBlockState(spare, chest, 2);
+    ctx.assertTrue(
+        Quill.edit(p, state, single).equals("preview") && Scan.find(p, desk).isEmpty(),
+        "stale preview");
+    ctx.assertTrue(
+        Quill.edit(p, state, single).equals("linked") && Scan.find(p, desk).size() == 2, "confirm");
+    p.setSneaking(false);
+    ctx.assertTrue(
+        Quill.edit(p, state, spare).equals("unlinked") && Scan.find(p, desk).size() == 1, "unlink");
+    desk.flags = 9;
+    ctx.assertTrue(Scan.find(p, desk).size() == 2, "auto");
+    var keg = (BarrelBlockEntity) world.getBlockEntity(barrel);
+    ctx.assertTrue(new Snapshot(p, desk).parts.size() == 2 && keg.isEmpty(), "ignore empty barrel");
+    keg.setStack(2, new ItemStack(Items.IRON_INGOT, 5));
+    ctx.assertTrue(new Snapshot(p, desk).parts.size() == 2, "ignore stocked barrel");
+    desk.flags = 10;
+    ctx.assertTrue(new Snapshot(p, desk).parts.equals(java.util.List.of(keg)), "barrels only");
+    desk.flags = 12;
+    ctx.assertTrue(
+        Scan.find(p, desk).size() == 1 && Scan.find(p, desk).get(0).pos().equals(trap),
+        "trapped only");
+    ctx.assertTrue(
+        keg.getStack(2).getCount() == 5 && other.flags == 1,
+        "switch preserves inventory and neighbor");
+    var saved = desk.createNbt();
+    var restored = new Arcane.State(base, desk.getCachedState());
+    restored.readNbt(saved);
+    ctx.assertTrue(restored.flags == 12 && !restored.legacy, "flags persisted");
+    saved.remove("Types");
+    saved.putBoolean("shulkers", true);
+    restored.readNbt(saved);
+    ctx.assertTrue(
+        restored.legacy && restored.flags == 1 && Scan.find(p, restored).isEmpty(),
+        "old desk suspended");
+    desk.flags = 15;
+    int denied = 0;
+    var rules = Arcane.rules;
+    try {
+      Arcane.rules =
+          new com.google.gson.Gson().fromJson("{\"shulkers\":true,\"barrels\":true}", Rules.class);
+      for (var block : net.minecraft.registry.Registries.BLOCK) {
+        if (!(block instanceof ShulkerBoxBlock) && block != Blocks.ENDER_CHEST) continue;
+        world.setBlockState(marker, block.getDefaultState(), 2);
+        world.setBlockState(marker.up(), Blocks.BIRCH_SIGN.getDefaultState(), 2);
+        ctx.assertTrue(
+            Quill.edit(p, state, marker).equals("unavailable")
+                && Scan.find(p, desk).size() == 4
+                && new Snapshot(p, desk).parts.size() == 4,
+            "forbidden " + block);
+        world.removeBlock(marker.up(), false);
+        denied++;
+      }
+    } finally {
+      Arcane.rules = rules;
+    }
+    ctx.assertTrue(denied == 18, "all forbidden variants");
+    for (var pos : java.util.List.of(single, spare, barrel, trap, marker))
+      world.removeBlock(pos, false);
+    System.out.println(
+        "BINDINGS PASS manual, exclusive, stale preview, replacement, rights, migration, 18"
+            + " forbidden types");
+  }
+
   @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
   public void warehouse(TestContext ctx) {
     var w = ctx.getWorld();
     ItemGroups.updateDisplayContext(w.getEnabledFeatures(), false, w.getRegistryManager());
     var functional = net.minecraft.registry.Registries.ITEM_GROUP.get(ItemGroups.FUNCTIONAL);
     var items = functional.getDisplayStacks().stream().map(ItemStack::getItem).toList();
-    var colors = new java.util.ArrayList<>(java.util.List.of(
-        new ItemStack(Items.BLACK_WOOL), new ItemStack(Items.WHITE_WOOL),
-        new ItemStack(Items.RED_WOOL)));
+    var colors =
+        new java.util.ArrayList<>(
+            java.util.List.of(
+                new ItemStack(Items.BLACK_WOOL),
+                new ItemStack(Items.WHITE_WOOL),
+                new ItemStack(Items.RED_WOOL)));
     colors.sort(Stock.orderFor(colors));
-    var expectedColors = ItemGroups.getSearchGroup().getDisplayStacks().stream()
-        .map(ItemStack::getItem)
-        .filter(i -> i == Items.WHITE_WOOL || i == Items.BLACK_WOOL || i == Items.RED_WOOL)
-        .distinct().toList();
+    var expectedColors =
+        ItemGroups.getSearchGroup().getDisplayStacks().stream()
+            .map(ItemStack::getItem)
+            .filter(i -> i == Items.WHITE_WOOL || i == Items.BLACK_WOOL || i == Items.RED_WOOL)
+            .distinct()
+            .toList();
     var actualColors = colors.stream().map(ItemStack::getItem).toList();
-    ctx.assertTrue(expectedColors.size() == 3 && expectedColors.equals(actualColors),
+    ctx.assertTrue(
+        expectedColors.size() == 3 && expectedColors.equals(actualColors),
         "creative color order " + expectedColors + " vs " + actualColors);
     System.out.println("CREATIVE ORDER PASS " + actualColors);
     var deskItem = Arcane.DESK.asItem();
@@ -75,19 +195,23 @@ public class WorldTest implements FabricGameTest {
     var desk = (Arcane.State) w.getBlockEntity(pos);
     var deskFacing = net.minecraft.state.property.Properties.HORIZONTAL_FACING;
     var hand = net.minecraft.util.Hand.MAIN_HAND;
-    var hit = new net.minecraft.util.hit.BlockHitResult(Vec3d.ofCenter(pos), Direction.UP, pos, false);
+    var hit =
+        new net.minecraft.util.hit.BlockHitResult(Vec3d.ofCenter(pos), Direction.UP, pos, false);
     desk.smart = true;
     desk.excluded.add(pos.asLong());
     q.setSneaking(true);
     q.setStackInHand(hand, new ItemStack(Items.STICK));
-    for (Direction expected : new Direction[]{Direction.WEST, Direction.NORTH, Direction.EAST, Direction.SOUTH}) {
+    for (Direction expected :
+        new Direction[] {Direction.WEST, Direction.NORTH, Direction.EAST, Direction.SOUTH}) {
       Arcane.DESK.onUse(w.getBlockState(pos), w, pos, q, hand, hit);
       ctx.assertTrue(w.getBlockState(pos).get(deskFacing) == expected, "rotate " + expected);
-      ctx.assertTrue(w.getBlockEntity(pos) == desk && desk.smart && desk.excluded.contains(pos.asLong()),
+      ctx.assertTrue(
+          w.getBlockEntity(pos) == desk && desk.smart && desk.excluded.contains(pos.asLong()),
           "rotation retains desk settings");
       q.setYaw(expected.asRotation());
       var placement = new ItemPlacementContext(q, hand, new ItemStack(deskItem), hit);
-      ctx.assertTrue(Arcane.DESK.getPlacementState(placement).get(deskFacing) == expected.getOpposite(),
+      ctx.assertTrue(
+          Arcane.DESK.getPlacementState(placement).get(deskFacing) == expected.getOpposite(),
           "face placer " + expected);
     }
     desk.excluded.clear();
@@ -96,6 +220,8 @@ public class WorldTest implements FabricGameTest {
     q.setStackInHand(hand, ItemStack.EMPTY);
     System.out.println("FACING PASS");
     var other = (Arcane.State) w.getBlockEntity(pos.south());
+    bindings(ctx, p, desk, other);
+    desk.flags = 11;
     var a = pos.east();
     var b = a.east();
     var chest = Blocks.CHEST.getDefaultState().with(ChestBlock.FACING, Direction.NORTH);
@@ -190,7 +316,7 @@ public class WorldTest implements FabricGameTest {
     }
     System.out.println("SIGN WORLD PASS variants=" + variants);
     var s = new Snapshot(p, desk);
-    var stale = new Snapshot(q, other);
+    var stale = new Snapshot(q, desk);
     ctx.assertTrue(
         s.boxes.size() == 1 && s.stock.slots.length == 90,
         "one double chest " + s.boxes + " " + ca.getCachedState() + " " + cb.getCachedState());
@@ -214,7 +340,7 @@ public class WorldTest implements FabricGameTest {
     ctx.assertTrue(p.getInventory().getStack(9).getCount() == 64, "no mutable plan alias");
     Stock duplicate = stale.stock.copy();
     duplicate.take(36, false, false, -1);
-    ctx.assertTrue(!stale.commit(q, other, duplicate), "reject stale terminal");
+    ctx.assertTrue(!stale.commit(q, desk, duplicate), "reject stale terminal");
     ctx.assertTrue(
         q.getInventory().isEmpty()
             && p.getInventory().getStack(9).getCount() == 64
@@ -235,9 +361,9 @@ public class WorldTest implements FabricGameTest {
     var restored = new Arcane.State(pos, desk.getCachedState());
     restored.readNbt(saved);
     ctx.assertTrue(restored.excluded.equals(desk.excluded), "desk NBT");
-    var remove = new Snapshot(q, other);
+    var remove = new Snapshot(q, desk);
     w.removeBlock(a, false);
-    ctx.assertTrue(!remove.matches(new Snapshot(q, other)), "invalidation");
+    ctx.assertTrue(!remove.matches(new Snapshot(q, desk)), "invalidation");
     ctx.assertTrue(loot.lootTableId != null, "loot still untouched");
     // A different level in the same test world, kept intact for an offline region audit.
     var anchor = pos.up(24);
@@ -246,6 +372,7 @@ public class WorldTest implements FabricGameTest {
     var seal = anchor.west();
     w.setBlockState(anchor, Arcane.DESK.getDefaultState(), 2);
     var auditDesk = (Arcane.State) w.getBlockEntity(anchor);
+    auditDesk.flags = 11;
     auditDesk.smart = true;
     auditDesk.markDirty();
     w.setBlockState(near, chest, 2);

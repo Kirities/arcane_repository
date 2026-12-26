@@ -12,7 +12,7 @@ import org.slf4j.*;
 
 final class Sessions {
   static final net.minecraft.util.Identifier CHANNEL =
-      new net.minecraft.util.Identifier("arcane_repository", "vault_v2");
+      new net.minecraft.util.Identifier("arcane_repository", "vault_v3");
   Scan.Box selected;
   static final Logger LOG = LoggerFactory.getLogger("arcane_repository");
   static final Map<ServerPlayerEntity, Sessions> active = new HashMap<>();
@@ -22,7 +22,12 @@ final class Sessions {
       BULK = 3,
       SORT = 4,
       EXCLUDE = 6,
-      SELECT = 7;
+      SELECT = 7,
+      TYPE = 8,
+      RIGHTS = 9,
+      UNLINK = 10,
+      CONFIRM = 11,
+      AUTO = 12;
 
   static void init() {
     ServerLifecycleEvents.SERVER_STARTED.register(Stock::indexCreative);
@@ -48,7 +53,7 @@ final class Sessions {
                   active.remove(p);
                   return;
                 }
-                if (op < TAKE || op > SELECT || seq <= 0 || seq != session.last + 1) return;
+                if (op < TAKE || op > AUTO || seq <= 0 || seq != session.last + 1) return;
                 session.last = seq;
                 session.update(rev, op, index, arg);
               });
@@ -62,6 +67,11 @@ final class Sessions {
             if (!session.valid() || server.getTicks() % Arcane.rules.refreshTicks == 0)
               session.update(-1, -1, 0, 0);
         });
+  }
+
+  static void refresh(Arcane.State desk, Sessions except) {
+    for (var session : List.copyOf(active.values()))
+      if (session != except && session.desk == desk) session.update(-1, -1, 0, 0);
   }
 
   static void open(ServerPlayerEntity p, Arcane.State desk, boolean settings) {
@@ -145,6 +155,7 @@ final class Sessions {
       } else if (!changed) return;
       send(now, status);
       view = now;
+      if (op == EXCLUDE || op >= TYPE) refresh(desk, this);
     } catch (RuntimeException ex) {
       LOG.error("Terminal session stopped at {}", desk.getPos(), ex);
       stop();
@@ -158,12 +169,40 @@ final class Sessions {
       else if (i >= 0
           && i < before.boxes.size()
           && before.boxes.get(i).signed()
-          && !before.boxes.get(i).excluded()) selected = before.boxes.get(i);
+          && before.boxes.get(i).visible()) selected = before.boxes.get(i);
       else return "changed";
       return "scope";
     }
     if (before.selected != null && op != TAKE && op != PUT) return "manual";
     if (op == 5) return "changed"; // Retired mode operation from older clients.
+    if (op == CONFIRM && desk.legacy) {
+      desk.legacy = false;
+      desk.markDirty();
+      return "ok";
+    }
+    if (desk.legacy) return "legacy";
+    if (op == AUTO) {
+      if (i != 0 || arg != (desk.auto() ? 0 : 1)) return "changed";
+      desk.flags ^= 8;
+      if (!desk.auto()) Links.of(p.getServerWorld()).clear(desk.getPos(), true);
+      desk.markDirty();
+      return "ok";
+    }
+    if (op == TYPE) {
+      if (i < 0 || i > 2) return "changed";
+      desk.flags ^= 1 << i;
+      desk.markDirty();
+      return "ok";
+    }
+    if (op == EXCLUDE || op == RIGHTS || op == UNLINK) {
+      if (i < 0 || i >= before.boxes.size()) return "changed";
+      var box = before.boxes.get(i);
+      if (op == EXCLUDE) box.toggle(desk);
+      else if (op == UNLINK) Quill.unlink(desk, box);
+      else if (arg >= 0 && arg < 4) Links.of(p.getServerWorld()).toggle(desk, box, 1 << arg);
+      else return "changed";
+      return "ok";
+    }
     Stock plan = before.stock.copy();
     int moved;
     switch (op) {
@@ -245,8 +284,8 @@ final class Sessions {
     header.writeInt(last);
     header.writeBoolean(view == null);
     header.writeBoolean(settings);
-    header.writeBoolean(true); // Legacy header: grouped, cannot switch.
-    header.writeBoolean(false);
+    header.writeByte(desk.flags);
+    header.writeBoolean(desk.legacy);
     header.writeString(status);
     header.writeBoolean(reset);
     if (reset) {
@@ -257,6 +296,8 @@ final class Sessions {
         header.writeBlockPos(box.pos());
         header.writeInt(box.size());
         header.writeBoolean(box.excluded());
+        header.writeByte(box.rights());
+        header.writeBlockPos(box.last());
         header.writeBoolean(box.signed());
         if (box.signed()) header.writeString(box.label());
       }

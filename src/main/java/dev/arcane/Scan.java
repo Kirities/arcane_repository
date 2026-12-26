@@ -15,7 +15,16 @@ final class Scan {
       LootableContainerBlockEntity first,
       LootableContainerBlockEntity second,
       boolean excluded,
-      String label) {
+      String label,
+      int rights) {
+    BlockPos last() {
+      return second == null ? pos() : second.getPos();
+    }
+
+    boolean visible() {
+      return !excluded && (rights & Links.VIEW) != 0;
+    }
+
     boolean signed() {
       return label != null;
     }
@@ -91,6 +100,31 @@ final class Scan {
   }
 
   static List<Box> find(ServerPlayerEntity player, Arcane.State desk) {
+    if (desk.legacy) return List.of();
+    var links = Links.of(player.getServerWorld());
+    var result = new ArrayList<Box>();
+    for (var b : candidates(player, desk, desk.auto() ? null : links, null)) {
+      int access = links.access(desk, b);
+      if (access == 0
+          && desk.auto()
+          && !desk.skipped.contains(b.pos().asLong())
+          && !desk.skipped.contains(b.last().asLong())) {
+        links.bind(desk, b, true);
+        access = links.access(desk, b);
+      }
+      if (access > 0)
+        result.add(new Box(b.first, b.second, b.excluded, b.label, access & Links.ALL));
+      if (result.size() >= Arcane.rules.maxContainers) break;
+    }
+    return List.copyOf(result);
+  }
+
+  static List<Box> candidates(ServerPlayerEntity player, Arcane.State desk) {
+    return candidates(player, desk, null, null);
+  }
+
+  static List<Box> candidates(
+      ServerPlayerEntity player, Arcane.State desk, Links onlyBound, Map<BlockPos, Integer> marks) {
     var world = player.getServerWorld();
     var c = desk.getPos();
     Rules r = Arcane.rules;
@@ -102,6 +136,7 @@ final class Scan {
         if (chunk == null) continue;
         for (var entry : chunk.getBlockEntities().entrySet()) {
           BlockPos p = entry.getKey();
+          if (onlyBound != null && !onlyBound.owns(desk, p)) continue;
           if (Math.abs(p.getX() - c.getX()) > h
               || Math.abs(p.getY() - c.getY()) > r.vertical
               || Math.abs(p.getZ() - c.getZ()) > h) continue;
@@ -112,10 +147,17 @@ final class Scan {
               || b.getCachedState() != chunk.getBlockState(p)
               || !b.getType().supports(b.getCachedState())) continue;
           Class<?> t = b.getClass();
-          if (!(r.chests && t == ChestBlockEntity.class
-              || r.barrels && t == BarrelBlockEntity.class
-              || r.trapped && t == TrappedChestBlockEntity.class
-              || r.shulkers && t == ShulkerBoxBlockEntity.class)) continue;
+          int kind =
+              t == ChestBlockEntity.class
+                  ? 1
+                  : t == BarrelBlockEntity.class ? 2 : t == TrappedChestBlockEntity.class ? 4 : 0;
+          if (kind == 0) continue;
+          // The quill can mark unavailable vanilla containers without exposing their contents.
+          if (marks != null
+              && marks.size() < 512
+              && world.canPlayerModifyAt(player, p)
+              && world.getWorldBorder().contains(p)) marks.put(p, 3);
+          if ((desk.flags & kind) == 0) continue;
           // Never call getStack, isEmpty or createMenu on an unrolled chest.
           if (b.lootTableId != null
               || !b.lock.canOpen(ItemStack.EMPTY)
@@ -145,11 +187,11 @@ final class Scan {
       if (!first.known || !other.known) continue;
       String label = first.label;
       if ((label == null || label.isEmpty()) && other.label != null) label = other.label;
-      boxes.add(new Box(b, partner, excluded, label));
+      boxes.add(new Box(b, partner, excluded, label, Links.ALL));
     }
     // Rank whole boxes before imposing the cap. Keep vanilla half/slot order inside double chests.
     boxes.sort(
         Comparator.comparingInt((Box box) -> box.distanceSquared(c)).thenComparing(Box::pos));
-    return List.copyOf(boxes.subList(0, Math.min(boxes.size(), r.maxContainers)));
+    return boxes;
   }
 }

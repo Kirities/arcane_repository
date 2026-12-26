@@ -1,33 +1,35 @@
 # Container settings for each desk
 
+Verified in [1.3.0 tests](TESTS.md) · [1.3.0 测试记录](TESTS.md)
+
 Follow [the development queue](AGENTS.md). Record test results before checking off each item.
 
 **Already in v1.2.0** — The desk saves exclusions by position. The scanner already handles
 single and double chests and omits Ender Chests. Trapped chests and shulker boxes default
 to off, but configuration can still enable them. Barrels default to on.
 
-- [ ] Add a small settings button to the terminal. Offer exactly three independent switches.
+- [x] Add a small settings button to the terminal. Offer exactly three independent switches.
   Start with ordinary chests on and barrels and trapped chests off. For older desks without
   saved switches, use these defaults even if the old configuration enabled barrels.
   Preserve existing per-desk choices on subsequent loads. Follow the [client language rules](README.md#language-in-115).
-- [ ] Apply the same server filter to capacity, search, classification, sorting, deposits,
+- [x] Apply the same server filter to capacity, search, classification, sorting, deposits,
   withdrawals and signed access. Ignore every disabled or unsupported container entirely.
   Barrels often serve as villager workstations. Never deposit into a disabled barrel, even
   when empty. Keep sign isolation, positional exclusions, locks and nesting safeguards.
-- [ ] Validate permissions and save each desk's switches in its own block entity NBT in the
+- [x] Validate permissions and save each desk's switches in its own block entity NBT in the
   world save. All players using that desk share its settings. No player, client or server-wide
   preferences. Refresh every viewer of A after an authorized change, reject stale requests
   and keep B's settings independent. Switching alone must never move items.
-- [ ] Permanently exclude Ender Chests and every dyed or undyed Shulker Box on the server
+- [x] Permanently exclude Ender Chests and every dyed or undyed Shulker Box on the server
   before reading inventory. Never scan contents, count capacity or items, sort, deposit,
   withdraw or permit signed access. Hide them from settings and container rosters entirely,
   including disabled rows. Remove or ignore legacy `shulkers`. Preserve normal handling of
   items stored in ordinary chests.
-- [ ] Add regression tests in isolated worlds. Check single and double chests (count once),
+- [x] Add regression tests in isolated worlds. Check single and double chests (count once),
   empty and stocked barrels, trapped chests, each switch in both states, signed and excluded
   containers, and unchanged inventory on toggle. Test every forbidden variant against
   `shulkers=true`, old saves, signs and direct client requests. Verify no access or UI entries.
-- [ ] Test two players at A, unauthorized changes, stale actions and independent desk B.
+- [x] Test two players at A, unauthorized changes, stale actions and independent desk B.
   Verify persistence after rotation, chunk reload and server restart. With overlapping ranges,
   revalidate live inventory and eligibility on the server before concurrent transfers.
   Assert correct targets and item conservation with no duplicate moves.

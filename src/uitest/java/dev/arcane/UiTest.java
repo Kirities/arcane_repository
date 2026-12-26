@@ -23,7 +23,9 @@ import org.lwjgl.glfw.GLFW;
  * Runs the real terminal in a new integrated world. No mock screen, transport or acknowledgements.
  */
 public final class UiTest implements ClientModInitializer {
+  final String testWorld = "arcane-test-" + UUID.randomUUID();
   int ticks, stage, start;
+  int lastSortTick = Integer.MAX_VALUE;
   volatile BlockPos desk;
   volatile boolean checked;
   volatile String problem;
@@ -49,7 +51,8 @@ public final class UiTest implements ClientModInitializer {
       var facing = state.get(net.minecraft.state.property.Properties.HORIZONTAL_FACING);
       var model = mc.getBlockRenderManager().getModel(state);
       boolean ribbon = false;
-      for (var quad : model.getQuads(state, null, net.minecraft.util.math.random.Random.create(1L))) {
+      for (var quad :
+          model.getQuads(state, null, net.minecraft.util.math.random.Random.create(1L))) {
         int[] data = quad.getVertexData();
         for (int i = 0; i < data.length; i += data.length / 4) {
           double x = Float.intBitsToFloat(data[i]) - 0.5;
@@ -70,13 +73,15 @@ public final class UiTest implements ClientModInitializer {
     if (mc.getOverlay() != null) return;
     if (stage == 0 && mc.currentScreen instanceof TitleScreen) {
       for (String code : java.util.List.of("zh_cn", "zh_tw", "zh_hk", "lzh", "ja_jp", "fr_fr")) {
-        var lang = net.minecraft.client.resource.language.TranslationStorage.load(
-            mc.getResourceManager(), java.util.List.of("en_us", code), false);
-        String expected = switch (code) {
-          case "zh_cn" -> "奥术典藏";
-          case "zh_tw", "zh_hk", "lzh" -> "奧術典藏";
-          default -> "Arcane Repository";
-        };
+        var lang =
+            net.minecraft.client.resource.language.TranslationStorage.load(
+                mc.getResourceManager(), java.util.List.of("en_us", code), false);
+        String expected =
+            switch (code) {
+              case "zh_cn" -> "奥术典藏";
+              case "zh_tw", "zh_hk", "lzh" -> "奧術典藏";
+              default -> "Arcane Repository";
+            };
         require(expected.equals(lang.get("ar.title")), "locale " + code);
       }
       System.out.println("LANGUAGE PASS");
@@ -84,7 +89,7 @@ public final class UiTest implements ClientModInitializer {
       next(1);
       mc.createIntegratedServerLoader()
           .createAndStart(
-              "arcane-test-" + UUID.randomUUID(),
+              testWorld,
               new LevelInfo(
                   "Repository test",
                   GameMode.SURVIVAL,
@@ -101,6 +106,11 @@ public final class UiTest implements ClientModInitializer {
                       .createDimensionsRegistryHolder());
       return;
     }
+    if (stage == 17 && mc.currentScreen instanceof TitleScreen) {
+      next(18);
+      mc.createIntegratedServerLoader().start(mc.currentScreen, testWorld);
+      return;
+    }
     if (mc.player == null || mc.world == null || mc.getServer() == null) return;
     var server = mc.getServer();
     if (stage == 1 && mc.currentScreen == null && mc.player.isOnGround()) {
@@ -112,6 +122,7 @@ public final class UiTest implements ClientModInitializer {
             var w = p.getServerWorld();
             var at = p.getBlockPos().north();
             w.setBlockState(at, Arcane.DESK.getDefaultState());
+            ((Arcane.State) w.getBlockEntity(at)).flags = 11;
             w.setBlockState(at.east(), Blocks.BARREL.getDefaultState());
             w.setBlockState(at.west(), Blocks.BARREL.getDefaultState());
             w.setBlockState(at.north(), Blocks.CHEST.getDefaultState());
@@ -148,6 +159,72 @@ public final class UiTest implements ClientModInitializer {
       System.out.println(
           "LIVE UI PASS: physical merge, R, signed select, manual take and put, main return,"
               + " classification, close");
+      checked = false;
+      next(17);
+      mc.world.disconnect();
+      mc.disconnect();
+      mc.setScreen(new TitleScreen());
+      return;
+    }
+    if (stage == 18 && mc.currentScreen == null && mc.world.getBlockState(desk).isOf(Arcane.DESK)) {
+      next(19);
+      var id = mc.player.getUuid();
+      server.execute(
+          () -> {
+            var player = server.getPlayerManager().getPlayer(id);
+            var world = player.getServerWorld();
+            var state = (Arcane.State) world.getBlockEntity(desk);
+            var boxes = Scan.find(player, state);
+            if (state.flags != 3
+                || state.legacy
+                || boxes.size() != 1
+                || boxes.get(0).rights() != 13
+                || !boxes.get(0).pos().equals(desk.west())
+                || state
+                        .getCachedState()
+                        .get(net.minecraft.state.property.Properties.HORIZONTAL_FACING)
+                    != Direction.WEST)
+              problem = "restart did not preserve manual link and settings";
+            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Arcane.QUILL));
+            checked = true;
+          });
+      return;
+    }
+    if (stage == 19 && checked && mc.player.isHolding(Arcane.QUILL)) {
+      require(problem == null, problem);
+      System.out.println("SERVER RESTART PASS");
+      next(20);
+      mc.interactionManager.interactBlock(
+          mc.player,
+          Hand.MAIN_HAND,
+          new BlockHitResult(Vec3d.ofCenter(desk), Direction.SOUTH, desk, false));
+      return;
+    }
+    if (stage == 20 && ticks - start > 15 && Outlines.hasMarks()) {
+      require(mc.currentScreen == null, "quill opened a menu");
+      next(21);
+      mc.interactionManager.interactBlock(
+          mc.player,
+          Hand.MAIN_HAND,
+          new BlockHitResult(Vec3d.ofCenter(desk.east()), Direction.SOUTH, desk.east(), false));
+      return;
+    }
+    if (stage == 21 && ticks - start > 10) {
+      next(22);
+      checked = false;
+      var id = mc.player.getUuid();
+      server.execute(
+          () -> {
+            var p = server.getPlayerManager().getPlayer(id);
+            var state = (Arcane.State) p.getServerWorld().getBlockEntity(desk);
+            if (Scan.find(p, state).size() != 2) problem = "quill failed to bind barrel";
+            checked = true;
+          });
+      return;
+    }
+    if (stage == 22 && checked) {
+      require(problem == null, problem);
+      System.out.println("QUILL LIVE PASS");
       next(99);
       mc.scheduleStop();
       return;
@@ -173,7 +250,8 @@ public final class UiTest implements ClientModInitializer {
                 && t.occupied == 1
                 && t.sortReceipt().contains(desk.west().toShortString()),
             "sort confirmation " + t.message);
-        if (ticks - start < 12) return;
+        if (lastSortTick == Integer.MAX_VALUE) lastSortTick = server.getTicks();
+        if (ticks - start < 12 || server.getTicks() - lastSortTick < 8) return;
         t.keyPressed(GLFW.GLFW_KEY_R, 19, 0);
         t.keyReleased(GLFW.GLFW_KEY_R, 19, 0);
         next(5);
@@ -214,6 +292,29 @@ public final class UiTest implements ClientModInitializer {
       }
       case 11 -> {
         require(t.ack == 7 && t.message.equals("inOrder"), "classification result " + t.message);
+        t.mouseClicked(x + 200, y + 15, 0);
+        require(t.settings, "open ledger");
+        t.mouseClicked(x + 200, y + 70, 0);
+        next(13);
+      }
+      case 13 -> {
+        require(t.flags == 9 && t.connected == 0 && t.boxes.size() == 1, "disable barrels");
+        t.mouseClicked(x + 200, y + 70, 0);
+        next(14);
+      }
+      case 14 -> {
+        require(t.flags == 11 && t.connected == 2, "restore barrels");
+        t.mouseClicked(x + 85, y + 40, 0);
+        next(15);
+      }
+      case 15 -> {
+        require(!t.boxes.get(0).visible(), "pause view");
+        t.mouseClicked(x + 85, y + 40, 0);
+        next(16);
+      }
+      case 16 -> {
+        require(t.boxes.get(0).visible(), "restore view");
+        System.out.println("LEDGER UI PASS");
         t.close();
         next(12);
         var id = mc.player.getUuid();
@@ -238,6 +339,22 @@ public final class UiTest implements ClientModInitializer {
                 problem = "recipe ingredients or output wrong";
               else
                 System.out.println("CRAFT LIVE PASS: consumed book and chest, received one desk");
+              var state = (Arcane.State) w.getBlockEntity(desk);
+              var links = Links.of(w);
+              links.clear(desk, true);
+              state.flags = 3;
+              state.markDirty();
+              var target =
+                  Scan.candidates(p, state).stream()
+                      .filter(b -> b.pos().equals(desk.west()))
+                      .findFirst()
+                      .orElseThrow();
+              links.bind(state, target, false);
+              links.toggle(state, target, Links.DEPOSIT);
+              w.setBlockState(
+                  desk,
+                  Arcane.DESK.rotate(
+                      state.getCachedState(), net.minecraft.util.BlockRotation.CLOCKWISE_90));
               checked = true;
             });
       }

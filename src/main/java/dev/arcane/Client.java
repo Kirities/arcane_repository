@@ -17,6 +17,7 @@ public class Client implements ClientModInitializer {
   static Rules.Preferences prefs;
 
   public void onInitializeClient() {
+    Outlines.init();
     prefs = Rules.load(true, Rules.Preferences.class);
     Rules.fx = prefs.particles;
     organize =
@@ -37,7 +38,15 @@ public class Client implements ClientModInitializer {
         });
   }
 
-  record Box(BlockPos pos, int size, boolean excluded, String label) {
+  record Box(BlockPos pos, int size, boolean excluded, int rights, BlockPos last, String label) {
+    Box(BlockPos pos, int size, boolean excluded, String label) {
+      this(pos, size, excluded, Links.ALL, pos, label);
+    }
+
+    boolean visible() {
+      return !excluded && (rights & Links.VIEW) != 0;
+    }
+
     boolean signed() {
       return label != null;
     }
@@ -72,8 +81,9 @@ public class Client implements ClientModInitializer {
       t.loading = true;
       t.rev = rev;
       t.ack = ack;
-      b.readBoolean(); // Retired mode bits, retained for wire compatibility.
-      b.readBoolean();
+      t.flags = b.readUnsignedByte();
+      t.legacy = b.readBoolean();
+      if (t.legacy) t.settings = true;
       String message = b.readString();
       if (message.equals("scope")) t.scopeChanged = true;
       else if (!message.isEmpty()) {
@@ -92,6 +102,8 @@ public class Client implements ClientModInitializer {
                   b.readBlockPos(),
                   b.readInt(),
                   b.readBoolean(),
+                  b.readUnsignedByte(),
+                  b.readBlockPos(),
                   b.readBoolean() ? b.readString() : null));
       }
     } else if (t != null && kind == 2) {

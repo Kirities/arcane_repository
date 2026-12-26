@@ -14,6 +14,7 @@ final class Snapshot {
   private boolean consumed;
 
   final Scan.Box selected;
+  final int flags;
 
   Snapshot(ServerPlayerEntity player, Arcane.State desk) {
     this(player, desk, null);
@@ -21,12 +22,13 @@ final class Snapshot {
 
   Snapshot(ServerPlayerEntity player, Arcane.State desk, Scan.Box selected) {
     this.selected = selected;
+    flags = desk.flags | (desk.legacy ? 16 : 0);
     owner = player;
     terminal = desk;
     boxes = Scan.find(player, desk);
     List<Stock.Group> groups = new ArrayList<>();
     for (var box : boxes)
-      if (!box.excluded()
+      if (box.visible()
           && (selected == null ? !box.signed() : box.signed() && box.equals(selected))) {
         int start = 36 + 27 * parts.size();
         parts.add(box.first());
@@ -36,7 +38,8 @@ final class Snapshot {
                 start,
                 start + box.size(),
                 box.first() instanceof ShulkerBoxBlockEntity,
-                box.distanceSquared(desk.getPos())));
+                box.distanceSquared(desk.getPos()),
+                box.rights()));
       }
     var a = new ItemStack[36 + 27 * parts.size()];
     for (int i = 0; i < a.length; i++) a[i] = list(player, i).get(local(i)).copy();
@@ -53,6 +56,7 @@ final class Snapshot {
 
   boolean matches(Snapshot other) {
     return other != null
+        && flags == other.flags
         && owner == other.owner
         && terminal == other.terminal
         && Objects.equals(selected, other.selected)

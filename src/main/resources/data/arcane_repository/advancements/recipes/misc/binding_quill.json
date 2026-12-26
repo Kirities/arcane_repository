@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_feather": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:feather"
+            ]
+          }
+        ]
+      }
+    },
+    "has_amethyst_shard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:amethyst_shard"
+            ]
+          }
+        ]
+      }
+    },
+    "has_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "arcane_repository:binding_quill"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_feather",
+      "has_amethyst_shard",
+      "has_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "arcane_repository:binding_quill"
+    ]
+  }
+}

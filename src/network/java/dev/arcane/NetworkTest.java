@@ -294,6 +294,7 @@ public class NetworkTest implements FabricGameTest {
             for (int z = -2; z < 5; z++)
               w.setBlockState(base.add(x, -1, z), Blocks.STONE.getDefaultState());
           w.setBlockState(base, Arcane.DESK.getDefaultState());
+          ((Arcane.State) w.getBlockEntity(base)).flags = 11;
           w.setBlockState(base.east(), Arcane.DESK.getDefaultState());
           w.setBlockState(base.north(), Blocks.BARREL.getDefaultState());
           var box = (BarrelBlockEntity) w.getBlockEntity(base.north());
@@ -334,21 +335,61 @@ public class NetworkTest implements FabricGameTest {
             p.getInventory().setStack(10, tagged(2 + i, 32 + i));
             p.teleport(w, base.getX() + .5 + i % 2, base.getY(), base.getZ() + 1.5 + i / 2, 0, 0);
           }
+          var user = player(0);
+          user.getAbilities().allowModifyWorld = false;
+          Sessions.open(user, (Arcane.State) w.getBlockEntity(base), true);
+          ctx.assertTrue(!Sessions.active.containsKey(user), "deny unauthorized settings access");
+          user.getAbilities().allowModifyWorld = true;
           baseline = ledger();
           Arcane.rules.refreshTicks = 5;
           stage(1);
         }
       }
       case 1 -> {
-        for (int i = 0; i < 4; i++) bots[i].open(base.east(i % 2));
+        for (int i = 0; i < 4; i++) bots[i].open(base);
         stage(2);
       }
       case 2 -> {
         if (ctx.getTick() % 40 == 0)
           for (int i = 0; i < 4; i++) {
-            if (!Sessions.active.containsKey(player(i))) bots[i].open(base.east(i % 2));
+            if (!Sessions.active.containsKey(player(i))) bots[i].open(base);
           }
         if (Arrays.stream(bots).allMatch(b -> b.revision > 0)) {
+          oldRev = bots[1].revision;
+          bots[0].act(Sessions.TYPE, 1);
+          stage(41);
+        }
+      }
+      case 41 -> {
+        if (synced()) {
+          ctx.assertTrue(
+              Arrays.stream(bots).allMatch(b -> b.visible.length == 90),
+              "everyone sees disabled barrel");
+          var other = (Arcane.State) w.getBlockEntity(base.east());
+          ctx.assertTrue(
+              other.flags == 1 && Scan.find(player(1), other).isEmpty(), "neighbor independent");
+          var b = bots[1];
+          b.send(b.token, oldRev, ++b.seq, Sessions.TAKE, 36, 0);
+          bots[2].act(Sessions.TYPE, 3);
+          stage(42);
+        }
+      }
+      case 42 -> {
+        if (synced()) {
+          ctx.assertTrue(
+              "changed".equals(bots[1].status) && "changed".equals(bots[2].status),
+              "stale action and unsupported type rejected");
+          verify();
+          bots[0].act(Sessions.TYPE, 1);
+          stage(43);
+        }
+      }
+      case 43 -> {
+        if (synced()) {
+          ctx.assertTrue(
+              Arrays.stream(bots).allMatch(b -> b.visible.length == 117),
+              "everyone sees restored barrel");
+          System.out.println("SYNCED SETTINGS PASS");
           protectedSlots = bots[0].visible.clone();
           bots[0].act(Sessions.SORT, 0);
           w.setBlockState(
@@ -473,7 +514,7 @@ public class NetworkTest implements FabricGameTest {
           b.ack = 0;
           b.seq = 0;
           b.status = "";
-          b.open(base.east());
+          b.open(base);
           stage(22);
         }
       }
