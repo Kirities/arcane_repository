@@ -10,6 +10,8 @@
 
 [反馈问题或建议](https://github.com/Kirities/arcane_repository/issues/new/choose) · [参与开发](CONTRIBUTING.md) · [授权与致谢](NOTICE.md)
 
+[图文入门](docs/GUIDE.md) · [更新记录](CHANGELOG.md) · [路线图](ROADMAP.md) · [社区讨论](https://github.com/Kirities/arcane_repository/discussions) · [安全反馈](SECURITY.md)
+
 ![Item transfers](docs/images/transfers.gif)
 
 | 无序合成 | 材料 | 第一次使用 |

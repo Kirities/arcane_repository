@@ -27,3 +27,7 @@ With repository administration access, run `bash tools/configure_about.sh` to ap
 Once installed, pull requests and main pushes run Java and queue tests. For a release, commit the tested JAR, matching source ZIP, SHA256SUMS and bilingual release notes with relative download links as in [1.5.3](docs/history/Release-1.5.3.md). Tag that exact main commit. The tag job checks the files, uploads them to a draft, downloads both for comparison and publishes. Check the run and verify Latest and both downloads under the same lock. Inspect failed drafts before manual recovery.
 
 管理员可运行 `bash tools/configure_about.sh` 设置简介、下载主页和标签。若缺少工作流，由具备工作流写权限的维护者按队列规则将 [配置](tools/ci.yml) 放入 `.github/workflows/ci.yml`。启用后，PR 和主线推送会运行构建及测试。发版时按 1.5.3 示例提交已测 JAR、源码 ZIP、校验和及含相对下载链接的双语说明，再给主线同一提交打标签。工作流会上传草稿、回下载比对并发布。交锁前仍须检查运行结果、Latest 和两份下载。失败时先核查草稿。
+
+Use the [social preview](docs/images/social-preview.jpg) in GitHub repository settings. Keep Releases visible and hide unused Packages and Deployments in About.
+
+在 GitHub 仓库设置中使用[分享卡片](docs/images/social-preview.jpg)。在 About 保留 Releases，隐藏未使用的 Packages 和 Deployments。

@@ -10,6 +10,8 @@ Choose your chests. Search, deposit and sort from a single desk. Your items stay
 
 [Report a bug or request a feature](https://github.com/Kirities/arcane_repository/issues/new/choose) · [Contribute](CONTRIBUTING.md) · [Licensing and credits](NOTICE.md)
 
+[Quick start](docs/GUIDE.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Discussions](https://github.com/Kirities/arcane_repository/discussions) · [Security](SECURITY.md)
+
 ![Item transfers](docs/images/transfers.gif)
 
 | Shapeless recipe | Ingredients | First use |
