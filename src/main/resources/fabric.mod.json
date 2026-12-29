@@ -1,11 +1,14 @@
 {
-  "schemaVersion": 1, "accessWidener": "arcane.accesswidener",
+  "schemaVersion": 1,
+  "accessWidener": "arcane.accesswidener",
   "id": "arcane_repository",
   "name": "Arcane Repository",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "icon": "assets/arcane_repository/icon.png",
   "environment": "*",
-  "mixins": ["arcane.mixins.json"],
+  "mixins": [
+    "arcane.mixins.json"
+  ],
   "entrypoints": {
     "main": [
       "dev.arcane.Arcane"
@@ -19,5 +22,16 @@
     "fabric-api": ">=0.92.2",
     "minecraft": "1.20.1",
     "java": ">=17"
-  }
+  },
+  "description": "Link chests to a desk, search your supplies and sort items across storage in singleplayer or multiplayer.",
+  "authors": [
+    "Kirities",
+    "zli241707-droid"
+  ],
+  "contact": {
+    "homepage": "https://github.com/Kirities/arcane_repository",
+    "sources": "https://github.com/Kirities/arcane_repository",
+    "issues": "https://github.com/Kirities/arcane_repository/issues"
+  },
+  "license": "MIT AND LicenseRef-Arcane-Assets"
 }

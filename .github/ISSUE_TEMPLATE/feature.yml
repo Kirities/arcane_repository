@@ -1,0 +1,19 @@
+name: Feature request / 功能建议
+description: Suggest an improvement / 提出改进建议
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do in game? / 游戏中遇到了什么不便？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How should it work? / 你希望怎么操作？
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Multiplayer, old worlds and inventory safety / 联机、旧存档及库存安全

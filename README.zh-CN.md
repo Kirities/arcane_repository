@@ -1,13 +1,28 @@
-# 奥术典藏 · Arcane Repository 1.5.2
+![Arcane Repository](docs/images/banner.png)
 
-[English](README.md) · [下载模组 1.5.2](dist/arcane_repository-1.5.2.jar) · [历次发布](https://github.com/Kirities/arcane_repository/releases) · [独立查找工具](dist/ChestFinder-1.20.1.jar) · [开发记录](docs/WORKLOG.md) · [测试报告](TESTS.md) · [协作规则](AGENTS.md)
+# 奥术典藏 · Arcane Repository 1.5.3
+
+![Minecraft Java 1.20.1](https://img.shields.io/badge/Minecraft-1.20.1-347963) ![Fabric](https://img.shields.io/badge/Loader-Fabric-705542) ![Java 17](https://img.shields.io/badge/Java-17-95481d) [![MIT code](https://img.shields.io/badge/Code-MIT-147574)](LICENSE) [![Release](https://img.shields.io/github/v/release/Kirities/arcane_repository)](https://github.com/Kirities/arcane_repository/releases/latest)
+
+只连接你选中的箱子。在一张典藏台上搜索、存取和整理，物品始终存放在真实容器里。
+
+[English](README.md) · [下载模组 1.5.3](https://raw.githubusercontent.com/Kirities/arcane_repository/v1.5.3/dist/arcane_repository-1.5.3.jar) · [历次发布](https://github.com/Kirities/arcane_repository/releases) · [独立查找工具](dist/ChestFinder-1.20.1.jar) · [开发记录](docs/WORKLOG.md) · [测试报告](TESTS.md) · [协作规则](AGENTS.md)
+
+[反馈问题或建议](https://github.com/Kirities/arcane_repository/issues/new/choose) · [参与开发](CONTRIBUTING.md) · [授权与致谢](NOTICE.md)
+
+![Item transfers](docs/images/transfers.gif)
+
+| 无序合成 | 材料 | 第一次使用 |
+| --- | --- | --- |
+| 典藏台 | 书 ＋ 普通箱子 | 放置后保持自动接入关闭 |
+| 典藏之羽 | 羽毛 ＋ 墨囊 ＋ 紫水晶碎片 | 右击典藏台，再右击要接入的箱子 |
 
 ![奥术典藏台界面](docs/images/GUI.png)
 
 
 面向 Minecraft Java 1.20.1 的 Fabric 仓库终端。典藏台没有自己的物品栏，存取和整理会修改实体容器。旧台的排除坐标仍然有效。
 
-升级时四人退出游戏，先备份存档，再用 1.5.2 替换旧版。客户端和房主或独立服务器均请升级。就近整理与整理记录必须由房主或服务器升级后才能生效。不要同时保留两个版本。使用物品期间不处理仓库操作。
+升级时请所有玩家退出游戏，先备份存档，再用 1.5.3 替换旧版。客户端和房主或独立服务器均请升级。就近整理与整理记录必须由房主或服务器升级后才能生效。不要同时保留两个版本。使用物品期间不处理仓库操作。
 
 ## 绑定仓库
 
@@ -75,7 +90,7 @@
 
 ## 安装与首次使用
 
-1. 先退出游戏，备份完整存档。建议复制 Drehmal 世界，在副本中试用。房主和每位加入者都用 Java 17、[Fabric Loader 0.16.14](https://fabricmc.net/use/installer/)、[Fabric API 0.92.2+1.20.1](https://modrinth.com/mod/fabric-api/version/0.92.2+1.20.1)。把 API 和 arcane_repository-1.5.2.jar 放入各自实例的 mods 目录。无需 IPN。
+1. 先退出游戏，备份完整存档。建议复制游戏世界，在副本中试用。房主和每位加入者都用 Java 17、[Fabric Loader 0.16.14](https://fabricmc.net/use/installer/)、[Fabric API 0.92.2+1.20.1](https://modrinth.com/mod/fabric-api/version/0.92.2+1.20.1)。把 API 和 arcane_repository-1.5.3.jar 放入各自实例的 mods 目录。无需 IPN。
 2. 先在远离任务机关的独立仓库试放。放置本身不会重排物品。按住 Shift 右键查看接入名单。核对名称和方位，点击容器行进入详情，切换接入和排除。双箱一起排除。排除按位置保留，拆箱重放仍生效。不同终端独立设置，重放终端会清除该台的设置。
 3. 普通右键打开。先放少量普通材料，存取后去实体箱核对。房主照常对局域网开放，其他人加入时需使用相同模组版本。生存、创造模式可用，旁观和禁止修改世界的冒险模式禁用。八格外自动关闭。
 4. 退出使用时按 Esc 或背包键。拆台掉落自身，创造模式按原版规则。卸载前先拆除各台并备份，箱内物品仍在原位置。卸载其他物品模组造成的缺失不在保护范围内。
@@ -142,3 +157,7 @@
 
 维护入口为 Scan（筛选）、Snapshot（验证与提交）、SortRecord（整理前记录）、Stock（纯库存计划）、Sessions（服务端会话）、Client 和 Terminal（客户端同步与显示）。仅对明确支持的原版容器访问其库存列表。新增容器或升级映射后应先验证战利品、锁、槽位限制、比较器通知、会话失效与数据守恒，再在备份上回归。参考 [IPN 集成说明](https://github.com/blackd/Inventory-Profiles/tree/1.10-fixes) 与 [按键处理源码](https://github.com/blackd/Inventory-Profiles/blob/1.10-fixes/shared-sources/src/main/java/org/anti_ad/mc/ipnext/input/InventoryInputHandler.kt)。本模组使用独立 Screen，无虚拟 Slot，不依赖 IPN API。
 联测开发环境如未加载 Kotlin 运行库，请在 ipnDir 内从 Fabric Language Kotlin JAR 解出 META-INF/jars 目录，保留相对路径。
+
+## 作者与授权
+
+Kirities 和 zli241707-droid 共同维护。代码采用 [MIT](LICENSE)，原创美术保留权利。整合包可以收录未经修改的完整官方 JAR。详见[授权范围与致谢](NOTICE.md)。

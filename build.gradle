@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.7.4' }
-version='1.5.2'
+version='1.5.3'
 group='dev.arcane'
 repositories { mavenCentral() }
 dependencies {
@@ -67,4 +67,8 @@ if (project.hasProperty('uiTest')) {
         into 'assets/arcane_repository/lang'
         rename { locale + '.json' }
     }
+}
+
+jar {
+    from('LICENSE', 'NOTICE.md')
 }

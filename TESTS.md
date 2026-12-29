@@ -1,3 +1,9 @@
+# Arcane Repository 1.5.3
+
+Java 17 clean build passed all 19 unit tests. The isolated queue test passed. Checked Fabric metadata, packaged license and notices, both distributions and bilingual links. No gameplay or rendering changes. Launcher-specific metadata display was not tested.
+
+Java 17 干净构建通过全部 19 项单元测试，独立队列测试通过。核对模组元数据、包内授权声明、两份发布文件及双语链接。本版未改动玩法和渲染，未验证各启动器的实际展示。
+
 # Arcane Repository 1.5.2
 
 - [Both hands and dropped item](docs/images/BrassQuill.png) · [Third person](docs/images/BrassQuillThird.png) · [Inventory beside a stone axe and a spyglass](docs/images/BrassQuillInventory.png) · [Sorting](docs/images/BrassQuillFlights.png)

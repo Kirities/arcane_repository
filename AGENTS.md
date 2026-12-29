@@ -43,6 +43,10 @@ documentation-only or workflow-only changes, or when the requester explicitly de
 
 ## Next mod change · 下次修改模组
 
+Read [Contributing](CONTRIBUTING.md) before any mod change. Follow its visual direction and [asset permissions](NOTICE.md). Check for a running tag workflow before publishing manually. Never race or replace an existing release.
+
+修改模组前先读[贡献指南](CONTRIBUTING.md)，遵循美术规范与[素材授权](NOTICE.md)。手动发布前检查标签工作流，避免重复或覆盖已有发布。
+
 Before either maintainer changes the mod, read both [the staff and icon plan](TODO.md#binding-staff-and-mod-icon)
 and [the ledger redesign](TODO.md#container-ledger-redesign).
 The next Codex editing the mod must implement and test those open items under the same lock.

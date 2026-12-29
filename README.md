@@ -1,8 +1,21 @@
+![Arcane Repository](docs/images/banner.png)
+
 # Arcane Repository
 
-[Download 1.5.2](dist/arcane_repository-1.5.2.jar) · [Changes](docs/history/Release-1.5.2.md) · [All releases](https://github.com/Kirities/arcane_repository/releases) · [简体中文](README.zh-CN.md)
+![Minecraft Java 1.20.1](https://img.shields.io/badge/Minecraft-1.20.1-347963) ![Fabric](https://img.shields.io/badge/Loader-Fabric-705542) ![Java 17](https://img.shields.io/badge/Java-17-95481d) [![MIT code](https://img.shields.io/badge/Code-MIT-147574)](LICENSE) [![Release](https://img.shields.io/github/v/release/Kirities/arcane_repository)](https://github.com/Kirities/arcane_repository/releases/latest)
 
-Search the containers you link, move items and organize your storage from one desk. The desk reads and writes the actual containers. Breaking it leaves your stock in those containers.
+Choose your chests. Search, deposit and sort from a single desk. Your items stay in the actual containers, even if you break the desk.
+
+[Download 1.5.3](https://raw.githubusercontent.com/Kirities/arcane_repository/v1.5.3/dist/arcane_repository-1.5.3.jar) · [Changes](docs/history/Release-1.5.3.md) · [All releases](https://github.com/Kirities/arcane_repository/releases) · [简体中文](README.zh-CN.md)
+
+[Report a bug or request a feature](https://github.com/Kirities/arcane_repository/issues/new/choose) · [Contribute](CONTRIBUTING.md) · [Licensing and credits](NOTICE.md)
+
+![Item transfers](docs/images/transfers.gif)
+
+| Shapeless recipe | Ingredients | First use |
+| --- | --- | --- |
+| Desk | Book + chest | Place it and leave Auto off |
+| Binding Quill | Feather + ink sac + amethyst shard | Right-click the desk, then a chest |
 
 ![Repository terminal with search, connected storage and player inventory](docs/images/GUI.png)
 
@@ -126,3 +139,7 @@ Use isolated test worlds. Run the following tasks separately, then run a normal 
 - `-Ppreview runClient` opens a simulated inventory for display checks.
 
 [Checksums](SHA256SUMS) · [Test history in Chinese](TESTS.md) · [Development notes in Chinese](docs/WORKLOG.md)
+
+## Authors and licensing
+
+Maintained by Kirities and zli241707-droid. [MIT](LICENSE) covers code. Artwork is reserved. Modpacks may include the unmodified official JAR. See [permissions and credits](NOTICE.md).

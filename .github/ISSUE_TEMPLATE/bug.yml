@@ -1,0 +1,30 @@
+name: Bug report / 故障反馈
+description: Help us reproduce an issue / 帮助我们复现问题
+body:
+  - type: markdown
+    attributes:
+      value: "Test on a world copy. Redact private data. Never post a world save or credentials. 请用存档副本测试，隐去隐私信息，不要上传存档或凭据。"
+  - type: input
+    id: versions
+    attributes:
+      label: Minecraft, mod, Fabric Loader, API and Java versions / 各组件版本
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment / 运行环境
+      options: ["Singleplayer / 单人", "LAN / 局域网", "Dedicated server / 独立服务器"]
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps, expected result and actual result / 复现步骤、预期和实际结果
+      description: Include link mode, signs and permissions for storage issues. 仓储问题请注明绑定模式、贴牌与权限。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Relevant log lines, screenshots and other mods / 相关日志片段、截图与其他模组
