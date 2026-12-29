@@ -1,0 +1,43 @@
+name: Restore missing release attachments
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/restore-tag.txt']
+permissions:
+  contents: write
+jobs:
+  restore:
+    if: github.repository == 'Kirities/arcane_repository' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Attach only files already published via verified commit links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(cat .github/restore-tag.txt)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          version=${tag#v}
+          api="repos/$GITHUB_REPOSITORY"
+          sha=$(gh api "$api/commits/$tag" --jq .sha)
+          gh api "$api/releases/tags/$tag" > /tmp/release.json
+          jq -e '.draft == false and .prerelease == false' /tmp/release.json
+          base="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$sha"
+          curl -fsSL "$base/SHA256SUMS" -o /tmp/sums
+          for file in "dist/arcane_repository-$version.jar" "archives/Arcane-Repository-$version-source.zip"; do
+            name=$(basename "$file")
+            if jq -e --arg n "$name" 'any(.assets[]; .name == $n)' /tmp/release.json; then
+              continue
+            fi
+            jq -r .body /tmp/release.json | grep -F "]($base/$file)"
+            grep -Fx "$(sha256sum "$file")" /tmp/sums
+            curl -fsSL "$base/$file" | cmp - "$file"
+            gh release upload "$tag" "$file"
+            gh release download "$tag" -p "$name" -D /tmp/verify
+            cmp "$file" "/tmp/verify/$name"
+          done
