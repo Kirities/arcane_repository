@@ -1,13 +1,6 @@
 {
   "schema": 1,
-  "waiting": [
-    {
-      "id": "f6fc0c4b5ae74a5189759d2ff6ddc2d4",
-      "owner": "Kirities",
-      "queued": "2026-12-29T13:44:50.242435+00:00",
-      "run": "b75c4276439c410f875b5e376dd1eff8"
-    }
-  ],
+  "waiting": [],
   "closed": [
     "55c862b3ae2b43e88e461a0113763044",
     "9b29a5634b03435a980735b58fc9299d",
@@ -21,12 +14,13 @@
     "0be21bede2b0480b8c2231899c9129a3",
     "05be48d7d13c4e709d02065e84f03a9e",
     "4075265b036349e9be256dab6a84e91c",
-    "f8a2e78e0fd544f1b4c80b70ff6963b9"
+    "f8a2e78e0fd544f1b4c80b70ff6963b9",
+    "f6fc0c4b5ae74a5189759d2ff6ddc2d4"
   ],
   "last_completed": {
-    "id": "f8a2e78e0fd544f1b4c80b70ff6963b9",
+    "id": "f6fc0c4b5ae74a5189759d2ff6ddc2d4",
     "owner": "Kirities",
-    "main": "2d047f09d842a52e5b21388422f39bdf8ba7f8ad",
-    "completed": "2026-12-26T18:47:52.207044+00:00"
+    "main": "4e9804a89edc440050c525ad5b9c081f84d97270",
+    "completed": "2026-12-29T13:53:01.353565+00:00"
   }
 }
