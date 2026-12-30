@@ -12,6 +12,26 @@ Both Kirities and zli241707-droid follow the **same** steps. No fixed roles.
 before each request, including in a scheduled run. A new chat must not assume
 that its local checkout or remembered lock is current.
 
+## Commit messages · 提交说明
+
+Both maintainers’ Codex sessions should write short English subjects that sound
+like a note to a teammate. Lead with a verb and pick one concrete change.
+Aim for about 50 characters so the point fits in GitHub’s file list.
+Use everyday language and contractions where they fit.
+
+- `Give the Binding Quill a brass tip`
+- `Let players drag the scrollbar`
+- `Don't stash items in unlinked chests`
+
+Match the actual diff. Put the reason, trade-offs and technical details in the
+body when they help. Leave version numbers to tags and releases unless the
+commit itself bumps a version. Skip forced jokes, boilerplate and feature lists.
+
+双方的 Codex 都用简短的英文写提交标题，像给队友留句话。动词开头，挑一个具体变化，
+尽量在 50 个字符左右说清楚。语气可以轻松，内容要符合实际改动。
+原因、取舍和技术细节按需放进正文。除非专门调整版本号，否则把版本号留给标签和发布页。
+不用套话，不硬凑段子，也不用把每项改动都塞进标题。
+
 ## Publish every mod update · 每次模组更新都要发版
 
 Both maintainers’ Codex sessions must publish a **GitHub Release** for every completed
